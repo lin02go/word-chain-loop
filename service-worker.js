@@ -1,12 +1,14 @@
 'use strict';
 
-var SHELL_CACHE = 'word-loop-shell-v29';
+var SHELL_CACHE = 'word-loop-shell-v38';
 var SHELL_FILES = [
   './',
   './index.html',
   './word-chain-game.html',
+  './word-chain-game-android.html',
   './reset-password.html',
   './manifest.webmanifest',
+  './manifest-android.webmanifest',
   './game.css',
   './campaign.css',
   './daily-challenge.css',
@@ -19,6 +21,7 @@ var SHELL_FILES = [
   './start-screen.css',
   './motion.css',
   './pwa.css',
+  './android.css',
   './dictionary-core.js',
   './dictionary-extended.js',
   './game.js',
@@ -35,6 +38,7 @@ var SHELL_FILES = [
   './reset-password.js',
   './motion.js',
   './pwa.js',
+  './android.js',
   './assets/icons/icon-32.png',
   './assets/icons/icon-180.png',
   './assets/icons/icon-192.png',

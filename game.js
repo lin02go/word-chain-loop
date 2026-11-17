@@ -13,17 +13,17 @@ var UI_TEXT = {
     puzzleMetadata: '游戏信息', languageLabel: '语言', difficultyLabel: '难度', gameModeLabel: '游戏模式', loopTarget: '词环目标', secondaryActions: '其他游戏操作', skipToGame: '跳到游戏内容',
     installApp: '安装应用', installComplete: '词环已经安装，可以像普通应用一样打开。', offlineReady: '离线资源准备完毕。',
     offlineStatus: '当前离线，游戏仍可继续；在线词义暂不可用。', onlineStatus: '网络已恢复。', updateReady: '新版本已经准备好。', refreshApp: '刷新',
-    utilityLabel: '词环 · 单人', utilityCopy: '接住词尾，绕回词首',
-    startBrand: '词环 · WORD LOOP', startEdition: '双字母接龙游戏', startWelcomeKicker: '欢迎来到文字的环路',
-    startWelcomeCopy: '接住一个单词的最后两个字母，找到下一个词，最终绕回最初的两位。',
+    startEdition: '双字母接龙游戏',
+    startWelcomeCopy: '用词尾的两个字母接出新词，直到接回起始词的前两个字母。',
+    startExample: '闭环示例：embrace 接 cede，再接 deem，最后回到 em。',
     startIntroKicker: '游戏简介', startIntroTitle: '让词尾成为下一步的开头。',
     startIntroCopy: '每次输入一个有效英文词，沿着末两位继续前进。用更少的词闭合环路，也可以在百关挑战中争取三星。',
     startGame: '开始游戏', aboutUs: '关于作者', login: '登录', comingSoon: '暂未开放',
-    chooseModeKicker: '选择游戏方式', chooseModeTitle: '今天想怎样玩？',
+    chooseModeTitle: '今天想怎样玩？',
     dailyMode: '每日', startDailyCopy: '所有人同题，完成后向好友发起挑战。',
     startCasualCopy: '自由选择难度，随时开始一个新词环。', startCampaignCopy: '挑战固定关卡、最大步数和三星目标。',
     workshopMode: '工坊', startWorkshopCopy: '设计、试玩并提交你自己的词环关卡。',
-    backToWelcome: '← 返回', startFooterLeft: '词环 · 单人', startFooterRight: '从词尾出发，回到词首', home: '首页',
+    backToWelcome: '← 返回', home: '首页',
     aboutTitle: '关于作者', authorIntroTitle: '作者介绍',
     authorCopy: '一名 XJTU 统计专业的大二学生，喜欢英语。', aboutWhyTitle: '为什么做「词环」',
     aboutCopy: '高中时，我发明了词环这个游戏，那时只能在纸上玩。如今有了 AI 工具的帮助，我终于能把它搬到线上，与大家分享，也希望更多人能从游戏中感受到英语的趣味。',
@@ -79,17 +79,17 @@ var UI_TEXT = {
     puzzleMetadata: 'Puzzle metadata', languageLabel: 'Language', difficultyLabel: 'Difficulty', gameModeLabel: 'Game mode', loopTarget: 'Loop target', secondaryActions: 'Secondary game actions', skipToGame: 'Skip to game content',
     installApp: 'Install app', installComplete: 'Word Loop is installed and ready to launch like an app.', offlineReady: 'Offline play is ready.',
     offlineStatus: 'You are offline. The game still works; online definitions are unavailable.', onlineStatus: 'You are back online.', updateReady: 'A new version is ready.', refreshApp: 'Refresh',
-    utilityLabel: 'Word Loop · Single player', utilityCopy: 'Connect the ending pair to the opening pair',
-    startBrand: 'WORD LOOP', startEdition: 'A TWO-LETTER WORD CHAIN', startWelcomeKicker: 'Welcome to the circle of words',
-    startWelcomeCopy: 'Catch the final two letters of one word, find the next, and make your way back to the opening pair.',
+    startEdition: 'A two-letter word puzzle',
+    startWelcomeCopy: 'Start each new word with the last two letters of the previous word. Close the loop by returning to the starting pair.',
+    startExample: 'Example loop: embrace, cede, deem, then back to em.',
     startIntroKicker: 'About the game', startIntroTitle: 'Let every ending begin the next move.',
     startIntroCopy: 'Enter a valid English word and continue from its final pair. Close the loop in fewer words, or chase three stars across one hundred fixed challenges.',
     startGame: 'Start game', aboutUs: 'About the author', login: 'Log in', comingSoon: 'Coming soon',
-    chooseModeKicker: 'Choose how to play', chooseModeTitle: 'How would you like to play today?',
+    chooseModeTitle: 'How would you like to play today?',
     dailyMode: 'Daily', startDailyCopy: 'Play the same puzzle, then challenge a friend to beat your score.',
     startCasualCopy: 'Choose a difficulty and begin a fresh loop whenever you like.', startCampaignCopy: 'Take on fixed levels, move limits, and three-star targets.',
     workshopMode: 'Workshop', startWorkshopCopy: 'Design, test, and submit your own Word Loop level.',
-    backToWelcome: '← Back', startFooterLeft: 'WORD LOOP · SINGLE PLAYER', startFooterRight: 'Follow the ending. Return to the beginning.', home: 'Home',
+    backToWelcome: '← Back', home: 'Home',
     aboutTitle: 'About the author', authorIntroTitle: 'Author introduction',
     authorCopy: 'A second-year Statistics student at XJTU who loves English.', aboutWhyTitle: 'Why I made Word Loop',
     aboutCopy: 'I invented Word Loop in high school, when it could only be played on paper. With the help of AI tools, I can now bring it online, share it with everyone, and let more people discover how much fun English can be.',
@@ -1060,14 +1060,17 @@ var WordChainGame = (function() {
 
   // UI rendering
   WordChainGame.prototype._formatChainWord = function(word, isFirst, isLast) {
-    if (!word || word.length < 4) return word;
-    var head = word.slice(0, 2);
-    var middle = word.slice(2, -2);
-    var tail = word.slice(-2);
-    var html = isFirst ? '<span class="chain-origin">' + head + '</span>' : head;
-    html += middle;
-    html += isLast ? '<span class="chain-handoff">' + tail + '</span>' : tail;
-    return html;
+    if (!word || word.length < 3) return word;
+    if (word.length === 3 && isFirst && isLast) {
+      return '<span class="chain-origin">' + word[0] + '</span>' +
+        '<span class="chain-handoff chain-shared">' + word[1] + '</span>' +
+        '<span class="chain-handoff">' + word[2] + '</span>';
+    }
+    var headEnd = isFirst ? 2 : 0;
+    var tailStart = isLast ? word.length - 2 : word.length;
+    var head = isFirst ? '<span class="chain-origin">' + word.slice(0, headEnd) + '</span>' : '';
+    var tail = isLast ? '<span class="chain-handoff">' + word.slice(tailStart) + '</span>' : '';
+    return head + word.slice(headEnd, tailStart) + tail;
   };
 
   WordChainGame.prototype.render = function() {
@@ -1077,16 +1080,15 @@ var WordChainGame = (function() {
 
     var chainDiv = document.getElementById('chainWords');
     var html = '';
+    var arrow = '<span class="chain-arrow" aria-hidden="true">&rarr;</span>';
     for (var i = 0; i < this.chain.length; i++) {
       var cls = i === 0 ? 'chain-word first' : 'chain-word';
-      html += '<span class="' + cls + ' lookup-word" data-word="' + this.chain[i] + '" tabindex="0" role="button" aria-label="' + t('wordLookupLabel', { word: this.chain[i] }) + '">' +
-        this._formatChainWord(this.chain[i], i === 0, i === this.chain.length - 1) + '</span>';
-      if (i < this.chain.length - 1) {
-        html += '<span class="chain-arrow">&rarr;</span>';
-      }
+      html += '<span class="chain-step">' + (i > 0 ? arrow : '') +
+        '<span class="' + cls + ' lookup-word" data-word="' + this.chain[i] + '" tabindex="0" role="button" aria-label="' + t('wordLookupLabel', { word: this.chain[i] }) + '">' +
+        this._formatChainWord(this.chain[i], i === 0, i === this.chain.length - 1) + '</span></span>';
     }
     if (this.currentRequired !== this.targetGoal || this.chain.length === 1) {
-      html += '<span class="chain-arrow">&rarr;</span><span class="chain-question">?</span>';
+      html += '<span class="chain-step">' + arrow + '<span class="chain-question">?</span></span>';
     }
     chainDiv.innerHTML = html;
 

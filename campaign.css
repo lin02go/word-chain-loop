@@ -1,5 +1,7 @@
 .game-mode-select {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--rule-strong);
 }
@@ -172,8 +174,8 @@ html[lang="zh-CN"] .campaign-home h2 { letter-spacing: 0; }
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 196px;
-  padding: 15px 14px 13px;
+  min-height: 160px;
+  padding: 14px 11px 12px;
   overflow: hidden;
   border: 0;
   border-right: 1px solid var(--rule-strong);
@@ -185,7 +187,7 @@ html[lang="zh-CN"] .campaign-home h2 { letter-spacing: 0; }
 
 .level-card:hover:not(:disabled) { background: rgb(255 255 255 / .38); }
 .level-card.current { z-index: 1; box-shadow: inset 0 0 0 3px var(--head); }
-.level-card.current::before {
+.level-card.current:not(.completed)::before {
   position: absolute;
   top: -1px;
   right: 13px;
@@ -195,7 +197,12 @@ html[lang="zh-CN"] .campaign-home h2 { letter-spacing: 0; }
   background: var(--head);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%);
 }
-.level-card:disabled { cursor: not-allowed; opacity: .4; }
+.level-card:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: rgb(0 0 0 / .035);
+}
+.level-card:disabled :is(.level-number, .level-pair, .level-stars) { color: inherit; }
 
 .level-number { display: block; color: var(--ink); font: 700 12px/1 var(--mono); letter-spacing: .08em; }
 .level-complete-stamp {
@@ -212,17 +219,15 @@ html[lang="zh-CN"] .campaign-home h2 { letter-spacing: 0; }
 
 .level-word {
   display: block;
-  margin-top: 24px;
-  overflow: hidden;
+  margin-top: 17px;
+  overflow-wrap: anywhere;
   font: 400 clamp(15px, 1.4vw, 22px)/1.1 var(--serif);
   letter-spacing: -.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .level-pair {
   display: block;
   margin-top: auto;
-  padding: 18px 0 10px;
+  padding: 12px 0 8px;
   border-bottom: 1px solid var(--rule);
   color: var(--head);
   font: 700 13px/1 var(--mono);
@@ -262,7 +267,8 @@ html[lang="zh-CN"] .campaign-home h2 { letter-spacing: 0; }
 
 .campaign-hud {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "back level moves par undo";
   align-items: center;
   gap: 15px;
   margin-bottom: 20px;
@@ -271,7 +277,12 @@ html[lang="zh-CN"] .campaign-home h2 { letter-spacing: 0; }
   border-bottom: 1px solid var(--rule-strong);
 }
 .campaign-hud button { min-height: 44px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--rule-strong); color: var(--ink); background: transparent; font-size: 13px; }
-.campaign-level-label { font: 700 12px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.campaign-hud button:disabled { color: var(--muted); border-color: var(--rule); cursor: not-allowed; }
+#campaignBackBtn { grid-area: back; }
+#campaignUndoBtn { grid-area: undo; }
+.campaign-level-label { grid-area: level; font: 700 12px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.campaign-move-count { grid-area: moves; }
+.campaign-par-count { grid-area: par; }
 .campaign-move-count,
 .campaign-par-count { color: var(--muted); font: 12px/1.25 var(--mono); white-space: nowrap; }
 .campaign-move-count strong { color: var(--ink); font-size: 16px; }
@@ -289,7 +300,7 @@ body.campaign-playing .solve-section { display: none !important; }
   .campaign-detail {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: minmax(200px, .8fr) minmax(0, 1.2fr) minmax(220px, .7fr);
+    grid-template-columns: minmax(150px, .8fr) minmax(0, 1.2fr) minmax(185px, .7fr);
     gap: 0 28px;
     padding: 22px 0 0;
     border-top: 2px solid var(--rule-strong);
@@ -301,8 +312,8 @@ body.campaign-playing .solve-section { display: none !important; }
   .campaign-detail-list { grid-column: 2; grid-row: 1 / span 3; }
   .campaign-continue,
   .campaign-detail-actions { grid-column: 3; }
-  .campaign-continue { align-self: end; margin-top: 0; }
-  .campaign-detail-actions { align-self: start; }
+  .campaign-continue { grid-row: 1 / 3; align-self: end; margin-top: 0; }
+  .campaign-detail-actions { grid-row: 3; align-self: start; }
 }
 
 @media (max-width: 820px) {
@@ -323,8 +334,19 @@ body.campaign-playing .solve-section { display: none !important; }
   .campaign-detail-list > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--rule); }
   .campaign-detail-actions { justify-content: flex-start; }
   .level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .campaign-hud { grid-template-columns: auto 1fr auto; }
-  .campaign-par-count { grid-column: 2 / -1; }
+}
+
+@media (max-width: 680px) {
+  .game-mode-select { width: 100%; margin-bottom: 6px; }
+  .game-mode-btn { flex: 1; }
+  .campaign-hud {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: "back level level" "moves par undo";
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .campaign-level-label { text-align: right; }
+  .campaign-par-count { white-space: normal; }
 }
 
 @media (max-width: 520px) {
@@ -338,15 +360,12 @@ body.campaign-playing .solve-section { display: none !important; }
   .campaign-proofbook { padding-top: 18px; }
   .campaign-sheet-head { align-items: flex-start; flex-direction: column; gap: 6px; }
   .level-grid { gap: 8px; border: 0; }
-  .level-card { min-height: 176px; border: 1px solid var(--rule-strong); }
-  .level-word { margin-top: 20px; font-size: 20px; }
-  .campaign-detail-list { grid-template-columns: 1fr; }
-  .campaign-detail-list > div:nth-child(odd),
-  .campaign-detail-list > div:nth-child(even) { padding-inline: 0; border-left: 0; }
+  .level-card { min-height: 146px; border: 1px solid var(--rule-strong); }
+  .level-word { font-size: clamp(16px, 4.1vw, 20px); }
+  .campaign-detail-list > div { display: block; }
+  .campaign-detail-list dd { margin-top: 3px; text-align: left; }
   .campaign-continue { min-height: 50px; }
   .campaign-detail-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .campaign-hud { gap: 8px; }
-  .campaign-move-count { grid-column: 2 / -1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

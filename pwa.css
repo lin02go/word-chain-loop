@@ -24,7 +24,9 @@ body {
 
 .start-header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
 }
 
@@ -102,16 +104,11 @@ body {
   }
 
   .start-header {
-    align-items: flex-start;
+    align-items: center;
   }
 
   .start-header-actions {
-    align-items: flex-end;
-    flex-direction: column-reverse;
-  }
-
-  .utility-actions .pwa-install-btn {
-    display: none !important;
+    gap: 6px;
   }
 
   .pwa-status {

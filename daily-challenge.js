@@ -10,7 +10,7 @@
   var TEXT = {
     zh: {
       daily: '每日一环', loading: '正在准备今日词环…', unavailable: '今日词环暂时无法载入。',
-      offlineReady: '网络不可用，已使用本地题库。', start: '开始今日挑战', back: '退出每日挑战', restart: '重新挑战',
+      offlineReady: '网络不可用，已使用本地题库。', start: '开始今日挑战', back: '今日题目', restart: '重新挑战',
       dateLabel: '北京时间 {date}', issue: '今日第 {number} 环', moves: '{count} 步', assisted: '辅助完成', unassisted: '无辅助',
       movesLimit: '步数 {count} / {max}', moveLimitReached: '已达到本题的 {max} 步上限。可以撤销一步或重新挑战。',
       resetsIn: '距换题 {time}', dayChanged: '新的每日词环已经到来，请返回刷新题目。',
@@ -24,7 +24,7 @@
     },
     en: {
       daily: 'Daily Loop', loading: 'Preparing today\'s loop…', unavailable: 'Today\'s loop is temporarily unavailable.',
-      offlineReady: 'You are offline. A local daily puzzle is ready.', start: 'Start today\'s challenge', back: 'Leave Daily Loop', restart: 'Try again',
+      offlineReady: 'You are offline. A local daily puzzle is ready.', start: 'Start today\'s challenge', back: 'Daily overview', restart: 'Try again',
       dateLabel: 'Beijing time · {date}', issue: 'Daily Loop #{number}', moves: '{count} moves', assisted: 'Assisted', unassisted: 'No assists',
       movesLimit: 'Moves {count} / {max}', moveLimitReached: 'You reached the {max}-move limit. Undo one move or restart the challenge.',
       resetsIn: 'New puzzle in {time}', dayChanged: 'A new Daily Loop is ready. Return to load the new puzzle.',

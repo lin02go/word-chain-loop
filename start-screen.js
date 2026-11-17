@@ -6,6 +6,8 @@
     this.welcomePanel = document.getElementById('startWelcomePanel');
     this.modePicker = document.getElementById('startModePicker');
     this.about = document.getElementById('startAbout');
+    this.shell = this.screen.querySelector('.start-shell');
+    this.page = document.querySelector('.page');
     this.lastFocused = null;
     this.bindUI();
     this.show();
@@ -18,6 +20,7 @@
         setTimeout(function() {
           self.screen.hidden = true;
           self.screen.classList.remove('is-leaving');
+          self.page.inert = false;
           var focusTarget = document.getElementById('dailyStartBtn');
           if (focusTarget) focusTarget.focus({ preventScroll: true });
         }, 520);
@@ -53,15 +56,6 @@
       });
     }
 
-    this.modePicker.addEventListener('keydown', function(event) {
-      if (event.key === 'Tab' || event.key.indexOf('Arrow') === 0) {
-        self.modePicker.classList.add('is-keyboard-nav');
-      }
-    });
-    this.modePicker.addEventListener('pointermove', function() {
-      self.modePicker.classList.remove('is-keyboard-nav');
-    });
-
     document.addEventListener('keydown', function(event) {
       if (event.key !== 'Escape' || self.screen.hidden) return;
       if (!self.about.hidden) self.closeAbout();
@@ -72,35 +66,39 @@
   StartScreenController.prototype.show = function() {
     this.screen.hidden = false;
     this.screen.classList.remove('is-leaving');
+    this.page.inert = true;
     document.body.classList.add('start-screen-open');
     this.closeAbout(false);
     this.showWelcome();
-    var button = document.getElementById('startGameBtn');
-    if (button) button.focus({ preventScroll: true });
   };
 
   StartScreenController.prototype.showWelcome = function() {
     this.welcomePanel.hidden = false;
     this.modePicker.hidden = true;
+    this.screen.classList.remove('is-mode-picking');
+    this.screen.scrollTop = 0;
     document.getElementById('startGameBtn').focus({ preventScroll: true });
   };
 
   StartScreenController.prototype.showModePicker = function() {
     this.welcomePanel.hidden = true;
     this.modePicker.hidden = false;
-    this.modePicker.classList.remove('is-keyboard-nav');
+    this.screen.classList.add('is-mode-picking');
+    this.screen.scrollTop = 0;
     var firstMode = this.modePicker.querySelector('[data-start-mode]');
-    if (firstMode) firstMode.focus({ preventScroll: true });
+    if (firstMode) firstMode.focus();
   };
 
   StartScreenController.prototype.openAbout = function() {
     this.lastFocused = document.activeElement;
+    this.shell.inert = true;
     this.about.hidden = false;
     document.getElementById('startAboutClose').focus({ preventScroll: true });
   };
 
   StartScreenController.prototype.closeAbout = function(restoreFocus) {
     this.about.hidden = true;
+    this.shell.inert = false;
     if (restoreFocus !== false && this.lastFocused && this.lastFocused.focus) {
       this.lastFocused.focus({ preventScroll: true });
     }
@@ -121,6 +119,8 @@
     setTimeout(function() {
       self.screen.hidden = true;
       self.screen.classList.remove('is-leaving');
+      self.page.inert = false;
+      window.scrollTo(0, 0);
       if (nextMode === 'workshop' && window.workshopController) {
         window.workshopController.open('create');
         return;

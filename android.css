@@ -1,0 +1,468 @@
+/* Android / Android WebView adaptation layer.
+   It preserves the editorial paper-and-ink identity while improving touch,
+   compact-screen density, system insets and on-screen keyboard behavior. */
+
+html.android-os {
+  --android-viewport-height: 100dvh;
+  --android-safe-top: env(safe-area-inset-top, 0px);
+  --android-safe-right: env(safe-area-inset-right, 0px);
+  --android-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --android-safe-left: env(safe-area-inset-left, 0px);
+  --android-tap-size: 48px;
+  --sans: Roboto, "Noto Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  scroll-padding-top: max(12px, var(--android-safe-top));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.android-os body,
+html.android-os .page,
+html.android-os .start-shell {
+  min-height: var(--android-viewport-height);
+}
+
+html.android-os body { overscroll-behavior-y: none; }
+
+html.android-os button,
+html.android-os a,
+html.android-os input,
+html.android-os select,
+html.android-os textarea {
+  -webkit-tap-highlight-color: rgb(35 91 154 / .14);
+}
+
+html.android-os button,
+html.android-os [role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+html.android-os input,
+html.android-os select,
+html.android-os textarea {
+  font-size: max(16px, 1em);
+}
+
+html.android-os .start-screen,
+html.android-os .account-overlay,
+html.android-os .workshop-overlay,
+html.android-os .word-feedback-overlay,
+html.android-os .overlay {
+  height: var(--android-viewport-height);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html.android-os .start-home-link,
+  html.android-os .account-menu-btn,
+  html.android-os .workshop-open-btn,
+  html.android-os .language-btn,
+  html.android-os .game-mode-btn,
+  html.android-os .diff-btn,
+  html.android-os .btn,
+  html.android-os .start-back,
+  html.android-os .achievement-open,
+  html.android-os .daily-hud button,
+  html.android-os .campaign-hud button,
+  html.android-os .workshop-card-actions button,
+  html.android-os .workshop-test-hud button {
+    min-height: var(--android-tap-size);
+  }
+
+  html.android-os .start-action:hover:not(:disabled),
+  html.android-os .start-mode-option:hover,
+  html.android-os .game-mode-btn:hover,
+  html.android-os .diff-btn:hover,
+  html.android-os .btn:hover,
+  html.android-os .account-menu-btn:hover,
+  html.android-os .workshop-open-btn:hover {
+    transform: none;
+  }
+
+  html.android-os .start-action-primary:hover:not(:disabled) {
+    color: var(--paper);
+    background: var(--ink);
+    box-shadow: 5px 5px 0 var(--head);
+  }
+}
+
+@media (max-width: 720px) {
+  html.android-os .start-screen {
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    background-size: 32px 32px;
+  }
+
+  html.android-os .start-shell {
+    display: flex;
+    flex-direction: column;
+    padding-top: max(12px, var(--android-safe-top));
+    padding-right: max(16px, var(--android-safe-right));
+    padding-bottom: max(18px, var(--android-safe-bottom));
+    padding-left: max(16px, var(--android-safe-left));
+  }
+
+  html.android-os .start-header {
+    min-height: 52px;
+    gap: 12px;
+    padding-bottom: 10px;
+  }
+
+  html.android-os .start-brandline { gap: 2px; }
+  html.android-os .start-brandline span { font-size: 11px; line-height: 1.25; }
+  html.android-os .start-header-actions { gap: 6px; }
+
+  html.android-os .start-header .language-btn,
+  html.android-os .start-header .pwa-install-btn { min-height: var(--android-tap-size); }
+
+  html.android-os .start-main {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  html.android-os .start-main::after { display: none; }
+
+  html.android-os .start-hero {
+    min-height: 0;
+    padding: clamp(30px, 5.5dvh, 48px) 0 28px;
+  }
+
+  html.android-os .start-title {
+    font-size: clamp(48px, 14.5vw, 60px);
+    line-height: .82;
+  }
+
+  html.android-os .start-title-zh { margin-top: 10px; }
+
+  html.android-os .start-welcome {
+    max-width: 34ch;
+    margin-top: 24px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  html.android-os .start-chain-sample {
+    width: 100%;
+    margin-top: 26px;
+    padding: 10px 0;
+    gap: 5px 9px;
+    overflow: hidden;
+    font-size: clamp(13px, 3.8vw, 16px);
+    white-space: nowrap;
+  }
+
+  html.android-os .start-decision {
+    margin-top: auto;
+    padding: 22px 0 max(24px, var(--android-safe-bottom));
+  }
+
+  html.android-os .start-actions { gap: 9px; }
+
+  html.android-os .start-action {
+    min-height: 58px;
+    font-size: 13px;
+  }
+
+  html.android-os .start-action-primary { min-height: 66px; }
+  html.android-os .start-mode-list { margin-top: 20px; }
+
+  html.android-os .start-mode-option {
+    min-height: 76px;
+    gap: 14px;
+    padding: 14px 2px;
+  }
+
+  html.android-os .start-mode-name { font-size: 25px; }
+  html.android-os .start-mode-copy { max-width: 29ch; font-size: 11px; }
+  html.android-os .start-back { padding-block: 12px; }
+
+  html.android-os .page {
+    padding-top: max(8px, var(--android-safe-top));
+    padding-right: max(14px, var(--android-safe-right));
+    padding-bottom: max(20px, var(--android-safe-bottom));
+    padding-left: max(14px, var(--android-safe-left));
+  }
+
+  html.android-os .utility-bar {
+    min-height: 50px;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  html.android-os .utility-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 3px 0;
+    overflow: visible;
+  }
+
+  html.android-os .start-home-link,
+  html.android-os .account-menu-btn,
+  html.android-os .workshop-open-btn {
+    min-height: var(--android-tap-size);
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  html.android-os .start-home-link {
+    padding: 10px 9px;
+    border: 1px solid var(--rule-strong);
+  }
+
+  html.android-os .account-menu-btn,
+  html.android-os .workshop-open-btn { padding-inline: 10px; }
+
+  html.android-os .utility-actions .language-switch {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  html.android-os .utility-actions .language-btn { min-height: var(--android-tap-size); }
+
+  html.android-os .masthead { gap: 10px; padding: 13px 0 12px; }
+  html.android-os .header h1 { font-size: clamp(31px, 9.5vw, 41px); }
+
+  html.android-os .mode-control,
+  html.android-os .game-mode-select,
+  html.android-os .diff-select { width: 100%; }
+
+  html.android-os .game-mode-select,
+  html.android-os .diff-select {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html.android-os .game-mode-btn,
+  html.android-os .diff-btn {
+    min-width: 0;
+    min-height: var(--android-tap-size);
+    padding-inline: 6px;
+  }
+
+  html.android-os .layout { gap: 22px; padding-top: 14px; }
+  html.android-os .section-kicker { font-size: 10px; letter-spacing: .1em; }
+
+  html.android-os .chain-section {
+    min-height: 112px;
+    padding: 17px 0 19px;
+  }
+
+  html.android-os .chain-words {
+    gap: 5px 7px;
+    overflow-wrap: anywhere;
+    font-size: clamp(24px, 7.2vw, 29px);
+  }
+
+  html.android-os .entry-section {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-right: calc(-1 * max(14px, var(--android-safe-right)));
+    margin-left: calc(-1 * max(14px, var(--android-safe-left)));
+    padding: 13px max(14px, var(--android-safe-right)) max(14px, var(--android-safe-bottom)) max(14px, var(--android-safe-left));
+    border-top: 3px double var(--rule-strong);
+    border-bottom: 0;
+    background:
+      linear-gradient(rgb(77 65 46 / .022) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--paper);
+    box-shadow: 0 -10px 18px rgb(46 39 28 / .08);
+  }
+
+  html.android-os .entry-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 9px;
+  }
+
+  html.android-os .entry-heading h2 { font-size: 19px; }
+
+  html.android-os .current-req {
+    justify-content: flex-end;
+    margin: 0 0 0 auto;
+    font-size: 11px;
+  }
+
+  html.android-os .input-area {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 8px;
+  }
+
+  html.android-os .input-area input {
+    min-height: 56px;
+    height: 56px;
+    padding-inline: 12px;
+    font-size: clamp(21px, 6.2vw, 25px);
+  }
+
+  html.android-os .input-area .btn-primary {
+    width: 120px;
+    min-width: 0;
+    min-height: 56px;
+    padding-inline: 10px;
+    box-shadow: 3px 3px 0 var(--rule);
+  }
+
+  html.android-os .message { margin-top: 9px; }
+  html.android-os .hint-word { min-height: 44px; padding: 8px 13px; }
+
+  html.android-os .margin-column {
+    padding-top: 17px;
+    padding-bottom: max(12px, var(--android-safe-bottom));
+    border-top-width: 3px;
+  }
+
+  html.android-os .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  html.android-os .stat {
+    display: block;
+    padding: 13px 5px 11px;
+    border-bottom: 0;
+    text-align: center;
+  }
+
+  html.android-os .stat + .stat { border-left: 1px solid var(--rule); }
+  html.android-os .stat .value { display: block; font-size: 25px; }
+  html.android-os .stat .label { display: block; margin-top: 5px; font-size: 10px; line-height: 1.25; }
+  html.android-os .side-actions { padding-top: 12px; }
+
+  html.android-os .overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  html.android-os .overlay-card {
+    width: 100%;
+    max-width: none;
+    max-height: calc(var(--android-viewport-height) - var(--android-safe-top));
+    overflow-y: auto;
+    padding: 26px max(18px, var(--android-safe-right)) max(24px, var(--android-safe-bottom)) max(18px, var(--android-safe-left));
+    border-width: 2px 0 0;
+    box-shadow: none;
+  }
+
+  html.android-os .overlay-card h2 { font-size: 36px; }
+
+  html.android-os .start-about {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  html.android-os .start-about-card {
+    width: 100%;
+    max-height: calc(var(--android-viewport-height) - var(--android-safe-top));
+    overflow-y: auto;
+    padding: 24px max(18px, var(--android-safe-right)) max(24px, var(--android-safe-bottom)) max(18px, var(--android-safe-left));
+    border-width: 2px 0 0;
+    box-shadow: none;
+  }
+
+  html.android-os .start-about-card h2 { font-size: 36px; }
+
+  html.android-os .account-overlay,
+  html.android-os .workshop-overlay,
+  html.android-os .word-feedback-overlay { padding: 0; }
+
+  html.android-os .account-card,
+  html.android-os .word-feedback-card {
+    min-height: var(--android-viewport-height);
+    max-height: var(--android-viewport-height);
+    padding-top: max(22px, var(--android-safe-top));
+    padding-right: max(18px, var(--android-safe-right));
+    padding-bottom: max(24px, var(--android-safe-bottom));
+    padding-left: max(18px, var(--android-safe-left));
+  }
+
+  html.android-os .workshop-shell {
+    min-height: var(--android-viewport-height);
+    max-height: var(--android-viewport-height);
+  }
+
+  html.android-os .workshop-head {
+    padding-top: max(20px, var(--android-safe-top));
+    padding-right: max(16px, var(--android-safe-right));
+    padding-left: max(16px, var(--android-safe-left));
+  }
+
+  html.android-os .workshop-body {
+    padding-right: max(16px, var(--android-safe-right));
+    padding-bottom: max(36px, var(--android-safe-bottom));
+    padding-left: max(16px, var(--android-safe-left));
+  }
+
+  html.android-os .word-definition-popover {
+    right: max(8px, var(--android-safe-right)) !important;
+    bottom: max(8px, var(--android-safe-bottom)) !important;
+    left: max(8px, var(--android-safe-left)) !important;
+    max-height: min(72vh, calc(var(--android-viewport-height) - 20px));
+  }
+
+  html.android-os .achievement-toast,
+  html.android-os .pwa-status {
+    right: max(12px, var(--android-safe-right));
+    bottom: max(12px, var(--android-safe-bottom));
+    left: max(12px, var(--android-safe-left));
+    max-width: none;
+  }
+}
+
+@media (max-width: 360px) {
+  html.android-os .start-title { font-size: 45px; }
+  html.android-os .start-welcome { font-size: 15px; }
+  html.android-os .start-chain-sample { gap: 4px 7px; font-size: 12px; }
+  html.android-os .input-area { grid-template-columns: minmax(0, 1fr) 112px; }
+  html.android-os .input-area .btn-primary { width: 112px; font-size: 11px; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 960px) {
+  html.android-os .start-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(250px, .9fr);
+  }
+
+  html.android-os .start-hero { padding: 22px 28px 20px 0; }
+  html.android-os .start-title { flex-wrap: nowrap; font-size: clamp(42px, 7vw, 58px); }
+  html.android-os .start-title > span:first-child { flex-basis: auto; }
+  html.android-os .start-title-divider { display: inline-block; }
+  html.android-os .start-title-zh { margin-top: 0; font-size: .42em; }
+  html.android-os .start-welcome { margin-top: 18px; font-size: 14px; }
+  html.android-os .start-chain-sample { margin-top: 18px; padding-block: 7px; }
+
+  html.android-os .start-decision {
+    margin-top: 0;
+    padding: 20px 0 20px 24px;
+    border-top: 0;
+    border-left: 1px solid var(--rule-strong);
+  }
+
+  html.android-os .start-action,
+  html.android-os .start-action-primary { min-height: 52px; }
+  html.android-os .start-footer { display: none; }
+}
+
+html.android-os.android-keyboard-open .entry-section {
+  bottom: 0;
+  padding-bottom: 10px;
+}
+
+html.android-os.android-keyboard-open .pwa-status,
+html.android-os.android-keyboard-open .achievement-toast {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.android-os { scroll-behavior: auto; }
+}

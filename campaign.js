@@ -57,6 +57,8 @@
     }
   };
 
+  if (window.WordLoopI18n) WordLoopI18n.extend("campaign", CAMPAIGN_TEXT);
+
   function campaignText(key, params) {
     var language = typeof currentLanguage === 'string' ? currentLanguage : 'zh';
     var table = CAMPAIGN_TEXT[language] || CAMPAIGN_TEXT.zh;

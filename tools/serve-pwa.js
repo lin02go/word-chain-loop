@@ -10,6 +10,7 @@ const mimeTypes = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 
@@ -23,6 +24,7 @@ const server = http.createServer((request, response) => {
   }
 
   if (pathname === '/word-chain-game') pathname = '/word-chain-game.html';
+  if (pathname === '/word-training') pathname = '/word-training.html';
   if (pathname.endsWith('/')) pathname += 'index.html';
   const filePath = path.resolve(root, `.${pathname}`);
   if (filePath !== root && !filePath.startsWith(`${root}${path.sep}`)) {

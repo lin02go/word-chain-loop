@@ -117,13 +117,13 @@ inlineScripts.forEach((script, index) => {
 
 if (shellMatch) {
   const cached = new Set(Array.from(shellMatch[1].matchAll(/'([^']+)'/g), (match) => match[1].replace(/^\.\//, '')));
-  const pageAssets = Array.from(html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"?#]+)(?:[?#][^"]*)?"/gi), (match) => match[1]);
-  pageAssets.forEach((asset) => {
-    if (!/^https?:/.test(asset) && !cached.has(asset)) fail(`Page asset is missing from the offline shell: ${asset}`);
-  });
-  ['reset-password.html', 'reset-password.css', 'reset-password.js'].forEach((asset) => {
-    if (!cached.has(asset)) fail(`Password-reset asset is missing from the offline shell: ${asset}`);
-  });
+  for (const filename of ['word-chain-game.html', 'word-chain-game-android.html', 'word-chain-game-ios.html', 'word-chain-game-harmony.html', 'word-training.html', 'reset-password.html']) {
+    if (!cached.has(filename)) fail(`Page is missing from the offline shell: ${filename}`);
+    const pageAssets = Array.from(read(filename).matchAll(/<(?:script|link|img|source)\b[^>]*\b(?:src|srcset|href)="([^"?#]+)(?:[?#][^"]*)?"/gi), (match) => match[1]);
+    pageAssets.forEach((asset) => {
+      if (!/^https?:/.test(asset) && !cached.has(asset)) fail(`Page asset is missing from the offline shell: ${asset}`);
+    });
+  }
 }
 
 if (failures.length) {

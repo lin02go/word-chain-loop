@@ -1,0 +1,327 @@
+/* iOS / iPadOS adaptation layer.
+   The editorial paper-and-ink direction stays intact; only mobile ergonomics change. */
+
+html.ios {
+  --ios-viewport-height: 100dvh;
+  --ios-safe-top: env(safe-area-inset-top, 0px);
+  --ios-safe-right: env(safe-area-inset-right, 0px);
+  --ios-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ios-safe-left: env(safe-area-inset-left, 0px);
+  --ios-tap-size: 44px;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html.ios body,
+html.ios .page,
+html.ios .start-shell {
+  min-height: var(--ios-viewport-height);
+}
+
+html.ios body { overscroll-behavior-y: none; }
+
+html.ios button,
+html.ios [role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+html.ios button,
+html.ios a,
+html.ios input,
+html.ios select,
+html.ios textarea {
+  -webkit-tap-highlight-color: rgb(35 91 154 / .14);
+}
+
+html.ios input,
+html.ios select,
+html.ios textarea {
+  font-size: max(16px, 1em);
+}
+
+html.ios .start-screen,
+html.ios .account-overlay,
+html.ios .workshop-overlay,
+html.ios .word-feedback-overlay,
+html.ios .achievement-overlay,
+html.ios .word-definition-popover {
+  -webkit-overflow-scrolling: touch;
+}
+
+html.ios.ios-keyboard-open .pwa-status,
+html.ios.ios-keyboard-open .achievement-toast {
+  display: none !important;
+}
+
+html.ios body:has(.overlay.show) .pwa-status,
+html.ios body:has(.account-overlay:not([hidden])) .pwa-status,
+html.ios body:has(.workshop-overlay:not([hidden])) .pwa-status,
+html.ios body:has(.word-feedback-overlay:not([hidden])) .pwa-status,
+html.ios body:has(.start-about:not([hidden])) .pwa-status {
+  display: none !important;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  html.ios .start-home-link,
+  html.ios .account-menu-btn,
+  html.ios .workshop-open-btn,
+  html.ios .language-btn,
+  html.ios .game-mode-btn,
+  html.ios .diff-btn,
+  html.ios .btn,
+  html.ios .start-back,
+  html.ios .achievement-open,
+  html.ios .daily-hud button,
+  html.ios .campaign-hud button,
+  html.ios .workshop-test-hud button,
+  html.ios .workshop-card-actions button,
+  html.ios .account-field-row button,
+  html.ios .account-cloud-actions button,
+  html.ios .word-feedback-actions .btn {
+    min-height: var(--ios-tap-size);
+  }
+
+  html.ios .start-action:hover:not(:disabled),
+  html.ios .start-action-primary:hover:not(:disabled),
+  html.ios .btn:not(:disabled):hover,
+  html.ios .level-card:hover:not(:disabled),
+  html.ios .hint-word:hover:not(:disabled),
+  html.ios .start-mode-option:hover .start-mode-arrow {
+    transform: none;
+  }
+}
+
+@media (max-width: 680px) {
+  html.ios .page {
+    min-height: var(--ios-viewport-height);
+    padding-top: max(10px, var(--ios-safe-top));
+    padding-right: max(15px, var(--ios-safe-right));
+    padding-bottom: max(28px, var(--ios-safe-bottom));
+    padding-left: max(15px, var(--ios-safe-left));
+  }
+
+  html.ios .start-shell {
+    min-height: var(--ios-viewport-height);
+    padding-top: max(12px, var(--ios-safe-top));
+    padding-right: max(16px, var(--ios-safe-right));
+    padding-bottom: max(20px, var(--ios-safe-bottom));
+    padding-left: max(16px, var(--ios-safe-left));
+  }
+
+  html.ios .utility-bar {
+    display: block;
+    min-height: 0;
+    padding-bottom: 8px;
+  }
+
+  html.ios .utility-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  html.ios .utility-actions > button { min-width: 0; }
+
+  html.ios .utility-actions .start-home-link,
+  html.ios .utility-actions .account-menu-btn,
+  html.ios .utility-actions .workshop-open-btn {
+    justify-content: center;
+    padding-inline: 9px;
+  }
+
+  html.ios .utility-actions .language-switch {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  html.ios .masthead { padding: 13px 0 11px; }
+
+  html.ios .header h1 {
+    align-self: stretch;
+    font-size: clamp(26px, 8.5vw, 38px);
+  }
+
+  html.ios .brand-lockup {
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  html.ios .brand-lockup > span { white-space: nowrap; }
+  html.ios:is([lang="ja"], [lang="ko"]) .brand-lockup { flex-wrap: wrap; }
+  html.ios .layout { padding-top: 12px; }
+
+  html.ios .input-area input,
+  html.ios .account-auth-form input,
+  html.ios .account-field-row input,
+  html.ios .word-feedback-card input,
+  html.ios .word-feedback-card select,
+  html.ios .word-feedback-card textarea,
+  html.ios .workshop-shell input,
+  html.ios .workshop-shell select,
+  html.ios .workshop-shell textarea {
+    font-size: 16px;
+  }
+
+  html.ios .input-area input {
+    height: 58px;
+    padding-inline: 14px;
+  }
+
+  html.ios .input-area .btn-primary { min-height: 48px; }
+
+  html.ios .overlay {
+    align-items: flex-end;
+    padding: max(12px, var(--ios-safe-top)) 0 0;
+  }
+
+  html.ios .overlay-card,
+  html.ios .overlay-card.achievement-book {
+    width: 100%;
+    max-width: none;
+    max-height: calc(var(--ios-viewport-height) - max(12px, var(--ios-safe-top)));
+    overflow-y: auto;
+    padding: 24px 18px max(24px, var(--ios-safe-bottom));
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    box-shadow: 0 -8px 28px rgb(0 0 0 / .22);
+  }
+
+  html.ios .overlay-card h2 { font-size: clamp(34px, 10vw, 42px); }
+
+  html.ios .overlay-actions,
+  html.ios .campaign-overlay-actions,
+  html.ios .daily-share-actions,
+  html.ios .daily-result-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html.ios .overlay-actions .btn,
+  html.ios .campaign-overlay-actions .btn,
+  html.ios .daily-share-actions .btn,
+  html.ios .daily-result-actions .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  html.ios .account-card,
+  html.ios .word-feedback-card,
+  html.ios .workshop-shell {
+    min-height: var(--ios-viewport-height);
+    padding-top: max(22px, var(--ios-safe-top));
+    padding-right: max(18px, var(--ios-safe-right));
+    padding-bottom: max(28px, var(--ios-safe-bottom));
+    padding-left: max(18px, var(--ios-safe-left));
+  }
+
+  html.ios .start-about {
+    padding-top: max(16px, var(--ios-safe-top));
+    padding-right: max(12px, var(--ios-safe-right));
+    padding-bottom: max(16px, var(--ios-safe-bottom));
+    padding-left: max(12px, var(--ios-safe-left));
+  }
+
+  html.ios .start-about-card {
+    max-height: calc(var(--ios-viewport-height) - max(32px, var(--ios-safe-top) + var(--ios-safe-bottom)));
+    overflow-y: auto;
+  }
+
+  html.ios .word-definition-popover {
+    right: max(8px, var(--ios-safe-right)) !important;
+    bottom: max(8px, var(--ios-safe-bottom)) !important;
+    left: max(8px, var(--ios-safe-left)) !important;
+    max-height: min(68dvh, 560px);
+    padding-bottom: max(20px, var(--ios-safe-bottom));
+  }
+
+  html.ios .pwa-status {
+    right: max(10px, var(--ios-safe-right));
+    bottom: max(10px, var(--ios-safe-bottom));
+    left: max(10px, var(--ios-safe-left));
+    gap: 10px;
+    padding: 9px 10px 9px 12px;
+  }
+
+  html.ios .pwa-refresh-btn { min-height: var(--ios-tap-size); }
+
+  html.ios .achievement-toast {
+    right: max(12px, var(--ios-safe-right));
+    bottom: max(12px, var(--ios-safe-bottom));
+    left: max(12px, var(--ios-safe-left));
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  html.ios .start-screen.is-mode-picking .start-main {
+    display: block;
+    min-height: auto;
+  }
+
+  html.ios .start-screen.is-mode-picking .start-hero {
+    min-height: 0;
+    padding: 24px 0 20px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  html.ios .start-screen.is-mode-picking .start-welcome,
+  html.ios .start-screen.is-mode-picking .start-chain-sample,
+  html.ios .start-screen.is-mode-picking .start-quote {
+    display: none;
+  }
+
+  html.ios .start-screen.is-mode-picking .start-title {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: .18em;
+    font-size: clamp(29px, 8.6vw, 36px);
+    letter-spacing: -.055em;
+    line-height: 1;
+  }
+
+  html.ios .start-screen.is-mode-picking .start-title > span:first-child { flex-basis: auto; }
+
+  html.ios .start-screen.is-mode-picking .start-title-divider {
+    display: inline-block;
+    font-size: .52em;
+  }
+
+  html.ios .start-screen.is-mode-picking .start-title-zh {
+    margin-top: 0;
+    font-size: .58em;
+  }
+
+  html.ios .start-screen.is-mode-picking .start-decision {
+    padding: 23px 0 max(28px, var(--ios-safe-bottom));
+  }
+
+  html.ios .start-screen.is-mode-picking .start-decision h2 {
+    max-width: 13ch;
+    font-size: clamp(30px, 9vw, 36px);
+  }
+
+  html.ios .start-screen.is-mode-picking .start-mode-list { margin-top: 20px; }
+
+  html.ios .start-screen.is-mode-picking .start-mode-option {
+    min-height: 72px;
+    padding: 13px 0;
+  }
+
+  html.ios .start-screen.is-mode-picking .start-mode-name { font-size: 25px; }
+  html.ios .start-screen.is-mode-picking .start-footer { display: none; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 980px) {
+  html.ios .start-shell { padding-top: max(8px, var(--ios-safe-top)); }
+  html.ios .start-header { min-height: 42px; }
+  html.ios .start-hero { padding-block: 22px; }
+  html.ios .start-title { font-size: clamp(42px, 10vw, 66px); }
+  html.ios .start-welcome,
+  html.ios .start-chain-sample { margin-top: 18px; }
+  html.ios .overlay-card { max-height: calc(var(--ios-viewport-height) - max(8px, var(--ios-safe-top))); }
+}

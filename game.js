@@ -13,7 +13,7 @@ var UI_TEXT = {
     puzzleMetadata: '游戏信息', languageLabel: '语言', difficultyLabel: '难度', gameModeLabel: '游戏模式', loopTarget: '词环目标', secondaryActions: '其他游戏操作', skipToGame: '跳到游戏内容',
     installApp: '安装应用', installComplete: '词环已经安装，可以像普通应用一样打开。', offlineReady: '离线资源准备完毕。',
     offlineStatus: '当前离线，游戏仍可继续；在线词义暂不可用。', onlineStatus: '网络已恢复。', updateReady: '新版本已经准备好。', refreshApp: '刷新',
-    startEdition: '双字母接龙游戏',
+    startEdition: '双字母接龙游戏', trainingOpen: '单词训练',
     startWelcomeCopy: '用词尾的两个字母接出新词，直到接回起始词的前两个字母。',
     startExample: '闭环示例：embrace 接 cede，再接 deem，最后回到 em。',
     startIntroKicker: '游戏简介', startIntroTitle: '让词尾成为下一步的开头。',
@@ -79,7 +79,7 @@ var UI_TEXT = {
     puzzleMetadata: 'Puzzle metadata', languageLabel: 'Language', difficultyLabel: 'Difficulty', gameModeLabel: 'Game mode', loopTarget: 'Loop target', secondaryActions: 'Secondary game actions', skipToGame: 'Skip to game content',
     installApp: 'Install app', installComplete: 'Word Loop is installed and ready to launch like an app.', offlineReady: 'Offline play is ready.',
     offlineStatus: 'You are offline. The game still works; online definitions are unavailable.', onlineStatus: 'You are back online.', updateReady: 'A new version is ready.', refreshApp: 'Refresh',
-    startEdition: 'A two-letter word puzzle',
+    startEdition: 'A two-letter word puzzle', trainingOpen: 'Word training',
     startWelcomeCopy: 'Start each new word with the last two letters of the previous word. Close the loop by returning to the starting pair.',
     startExample: 'Example loop: embrace, cede, deem, then back to em.',
     startIntroKicker: 'About the game', startIntroTitle: 'Let every ending begin the next move.',
@@ -142,10 +142,12 @@ var UI_TEXT = {
   }
 };
 
+  if (window.WordLoopI18n) WordLoopI18n.extend("game", UI_TEXT);
+
 var currentLanguage = 'zh';
 try {
   var savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  if (savedLanguage === 'zh' || savedLanguage === 'en') currentLanguage = savedLanguage;
+  if (savedLanguage && window.WordLoopI18n) currentLanguage = WordLoopI18n.normalize(savedLanguage);
 } catch (languageStorageError) { /* storage may be unavailable */ }
 
 function t(key, params) {
@@ -158,8 +160,8 @@ function t(key, params) {
 }
 
 function applyLanguage(language) {
-  currentLanguage = language === 'en' ? 'en' : 'zh';
-  document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
+  currentLanguage = window.WordLoopI18n ? WordLoopI18n.normalize(language) : (language === 'en' ? 'en' : 'zh');
+  document.documentElement.lang = window.WordLoopI18n ? WordLoopI18n.htmlLanguage(currentLanguage) : (currentLanguage === 'zh' ? 'zh-CN' : 'en');
   document.title = t('pageTitle');
 
   var textNodes = document.querySelectorAll('[data-i18n]');
@@ -189,12 +191,17 @@ function applyLanguage(language) {
   if (window.userSystemController && window.userSystemController.refreshLanguage) window.userSystemController.refreshLanguage();
   if (window.pwaController && window.pwaController.refreshLanguage) window.pwaController.refreshLanguage();
   if (window.workshopController && window.workshopController.refreshLanguage) window.workshopController.refreshLanguage();
+  if (window.wordTrainingController) window.wordTrainingController.refreshLanguage();
 }
 
 // ============================================================
 // Game Engine
 // ============================================================
 var WordChainGame = (function() {
+
+  function favoriteButton(word) {
+    return '<button class="word-save" type="button" data-favorite-word="' + word + '" aria-pressed="false">☆</button>';
+  }
 
   var MODE_CONFIG = {
     easy: {
@@ -916,7 +923,11 @@ var WordChainGame = (function() {
     hintButton.className = 'hint-word';
     hintButton.textContent = nextHint;
     hintButton.addEventListener('click', function() { game.useHint(nextHint); });
-    container.replaceChildren(hintButton);
+    var hintGroup = document.createElement('span');
+    hintGroup.className = 'word-save-group';
+    hintGroup.appendChild(hintButton);
+    hintGroup.insertAdjacentHTML('beforeend', favoriteButton(nextHint));
+    container.replaceChildren(hintGroup);
     panel.classList.add('show');
     this.showMessageKey('hintUsed', 'info');
   };
@@ -967,11 +978,11 @@ var WordChainGame = (function() {
         parts.push({ cls: cls, text: word.charAt(i) });
       }
     }
-    var html = '<span class=\"solution-word lookup-word\" data-word=\"' + word + '\" tabindex=\"0\" role=\"button\" aria-label=\"' + t('wordLookupLabel', { word: word }) + '\">';
+    var html = '<span class="word-save-group"><span class="solution-word lookup-word" data-word="' + word + '" tabindex="0" role="button" aria-label="' + t('wordLookupLabel', { word: word }) + '">';
     for (var j = 0; j < parts.length; j++) {
       html += '<span class=\"' + parts[j].cls + '\">' + parts[j].text + '</span>';
     }
-    return html + '</span>';
+    return html + '</span>' + favoriteButton(word) + '</span>';
   };
 
   // Enumerate every shortest cycle from the initial word back to itself.
@@ -1085,7 +1096,8 @@ var WordChainGame = (function() {
       var cls = i === 0 ? 'chain-word first' : 'chain-word';
       html += '<span class="chain-step">' + (i > 0 ? arrow : '') +
         '<span class="' + cls + ' lookup-word" data-word="' + this.chain[i] + '" tabindex="0" role="button" aria-label="' + t('wordLookupLabel', { word: this.chain[i] }) + '">' +
-        this._formatChainWord(this.chain[i], i === 0, i === this.chain.length - 1) + '</span></span>';
+        this._formatChainWord(this.chain[i], i === 0, i === this.chain.length - 1) + '</span>' +
+        favoriteButton(this.chain[i]) + '</span>';
     }
     if (this.currentRequired !== this.targetGoal || this.chain.length === 1) {
       html += '<span class="chain-step">' + arrow + '<span class="chain-question">?</span></span>';

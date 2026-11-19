@@ -28,8 +28,10 @@
     }
   };
 
+  if (window.WordLoopI18n) WordLoopI18n.extend("feedback", COPY);
+
   function language() {
-    return typeof currentLanguage === 'string' && currentLanguage === 'en' ? 'en' : 'zh';
+    return window.WordLoopI18n ? WordLoopI18n.language() : 'zh';
   }
 
   function copy(key) { return (COPY[language()] || COPY.zh)[key] || key; }

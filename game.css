@@ -517,6 +517,9 @@
 
   .utility-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; padding-block: 5px; }
   .language-switch { display: inline-flex; flex: 0 0 auto; border: 1px solid var(--ink); }
+  html[lang="en"] :is(.start-title-zh, .brand-zh, .brand-divider) { display: none; }
+  html:is([lang="ja"], [lang="ko"]) .brand-lockup { flex-wrap: wrap; }
+  html:is([lang="ja"], [lang="ko"]) .brand-zh { font-family: var(--sans); font-size: .38em; letter-spacing: .025em; }
   .language-btn {
     min-height: 44px;
     padding: 6px 10px;
@@ -1016,6 +1019,9 @@
   }
 
   @media (max-width: 680px) {
+    .start-header { flex-wrap: wrap; }
+    .start-header-actions { margin-left: auto; }
+    .language-btn { padding-inline: 8px; }
     body { font-size: 15px; }
     .page { padding: 10px 16px max(24px, env(safe-area-inset-bottom)); }
     .utility-bar { min-height: 44px; align-items: center; justify-content: flex-end; gap: 8px; padding: 0; font-size: 11px; line-height: 1.25; }

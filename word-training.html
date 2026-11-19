@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e7">
+  <meta name="description" content="使用入门词表、导入词库或收藏进行英汉双向记忆，查看复习进度。">
+  <title>单词训练 · 词环</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-32.png" type="image/png">
+  <link rel="stylesheet" href="game.css?v=7">
+  <link rel="stylesheet" href="pwa.css?v=2">
+  <link rel="stylesheet" href="word-training.css?v=6">
+  <script src="locales.js?v=1" defer></script>
+  <script src="word-definitions.js?v=9" defer></script>
+  <script src="word-training.js?v=4" defer></script>
+  <script src="word-training-page.js?v=4" defer></script>
+  <script src="pwa.js?v=3" defer></script>
+</head>
+<body class="training-page">
+<a class="skip-link" href="#trainingMain" data-training-text="skip">跳到训练内容</a>
+<div class="training-shell">
+  <header class="training-masthead">
+    <a class="training-brand" href="./word-chain-game.html" data-training-return>WORD LOOP <span data-local-brand>词环</span></a>
+    <nav class="training-nav" aria-label="训练导航" data-training-aria="nav">
+      <a class="training-return" href="./word-chain-game.html" data-training-return data-training-text="returnGame">← 返回词环</a>
+      <div class="language-switch" role="group" aria-label="语言" data-training-aria="language">
+        <button class="language-btn" type="button" data-training-language="zh" aria-pressed="true">中文</button>
+        <button class="language-btn" type="button" data-training-language="en" aria-pressed="false">English</button>
+        <button class="language-btn" type="button" data-training-language="ja" aria-pressed="false">日本語</button>
+        <button class="language-btn" type="button" data-training-language="ko" aria-pressed="false">한국어</button>
+      </div>
+    </nav>
+  </header>
+  <main id="trainingMain" tabindex="-1">
+    <div class="training-overview" id="trainingOverview">
+      <header class="training-intro">
+        <h1 data-training-text="title">单词训练</h1>
+        <p data-training-text="intro">看英文回想释义，或看中文拼写单词。到期单词会优先出现在复习中。</p>
+      </header>
+      <div class="training-main-grid">
+        <section class="training-setup" aria-labelledby="trainingSetupTitle">
+          <div class="training-section-head">
+            <h2 id="trainingSetupTitle" data-training-text="setup">开始训练</h2>
+            <button class="training-link-button" type="button" id="trainingImport" aria-describedby="trainingFileHelp" data-training-text="import">导入词库</button>
+            <input id="trainingFile" type="file" accept=".txt,.tsv,.csv" hidden>
+          </div>
+          <p id="trainingFileHelp" class="training-sr" data-training-text="fileHelp">支持 UTF-8 的 TXT、TSV、CSV。</p>
+          <div class="training-decks" role="group" aria-label="选择词表" data-training-aria="selectDeck">
+            <button type="button" data-training-deck="starter" data-training-text="starter" aria-pressed="true">入门词表</button>
+            <button type="button" data-training-deck="imported" data-training-text="imported" aria-pressed="false">导入词库</button>
+            <button type="button" data-training-deck="saved" data-training-text="saved" aria-pressed="false">我的收藏</button>
+          </div>
+          <div class="training-paths" role="group" data-training-aria="path">
+            <button type="button" data-training-path="learn" aria-pressed="true"><span data-training-text="learn">学新词</span><strong id="trainingNewCount">0</strong></button>
+            <button type="button" data-training-path="review" aria-pressed="false"><span data-training-text="review">复习</span><strong id="trainingReviewCount">0</strong></button>
+          </div>
+          <div class="training-group-size">
+            <label for="trainingGroupSize" data-training-text="groupSize">每组词数</label>
+            <select id="trainingGroupSize"><option value="5">5</option><option value="10">10</option><option value="20">20</option></select>
+          </div>
+          <fieldset class="training-directions">
+            <legend data-training-text="direction">训练方向</legend>
+            <label class="training-direction">
+              <input type="radio" name="trainingDirection" value="mixed" checked>
+              <span class="direction-mark" aria-hidden="true">A ⇄ 中</span>
+              <strong data-training-text="mixed">混合训练</strong>
+              <small data-training-text="mixedCopy">先回想，再拼写</small>
+            </label>
+            <label class="training-direction">
+              <input type="radio" name="trainingDirection" value="forward">
+              <span class="direction-mark" aria-hidden="true">A → 中</span>
+              <strong data-training-text="forward">英译汉</strong>
+              <small data-training-text="forwardCopy">看英文回想释义</small>
+            </label>
+            <label class="training-direction">
+              <input type="radio" name="trainingDirection" value="reverse">
+              <span class="direction-mark" aria-hidden="true">中 → A</span>
+              <strong data-training-text="reverse">汉译英</strong>
+              <small data-training-text="reverseCopy">看中文拼写英文</small>
+            </label>
+          </fieldset>
+          <div class="training-setup-actions">
+            <button class="btn btn-primary" id="trainingBegin" type="button" data-training-text="study">开始复习</button>
+            <p id="trainingQueueNote" class="training-status"></p>
+          </div>
+          <p class="training-status" id="trainingStatus" role="status"></p>
+          <p class="training-status training-file-note" data-training-text="fileHelp"></p>
+        </section>
+        <aside class="training-progress" aria-labelledby="trainingProgressTitle">
+          <h2 id="trainingProgressTitle" data-training-text="progressTitle">学习进度</h2>
+          <dl class="training-stats">
+            <div><dd id="trainingTodayCount">0</dd><dt data-training-text="today">今日已复习</dt></div>
+            <div><dd id="trainingDue">0</dd><dt data-training-text="due">本词表待复习</dt></div>
+            <div><dd id="trainingStreak">0</dd><dt data-training-text="streak">连续打卡天数</dt></div>
+          </dl>
+          <div class="training-mastery">
+            <div><label for="trainingMasteryBar" data-training-text="mastery">本词表已记住</label><strong id="trainingMasteryValue">0 / 0</strong></div>
+            <progress id="trainingMasteryBar" max="1" value="0"></progress>
+          </div>
+          <div class="training-activity">
+            <h3 data-training-text="activity">近 7 天复习</h3>
+            <ol class="training-week" id="trainingWeek"></ol>
+          </div>
+        </aside>
+      </div>
+      <section class="training-library" aria-labelledby="trainingLibraryTitle">
+        <div class="training-section-head">
+          <h2 id="trainingLibraryTitle" data-training-text="library">词表</h2>
+          <span class="training-library-count" id="trainingLibraryCount"></span>
+        </div>
+        <label class="training-search" for="trainingSearch">
+          <span class="training-sr" data-training-text="search">搜索词表</span>
+          <input id="trainingSearch" type="search" data-training-placeholder="search" placeholder="搜索词表" autocomplete="off">
+        </label>
+        <p class="training-status" id="trainingEmpty"></p>
+        <ul class="training-word-list" id="trainingList"></ul>
+        <button class="btn btn-secondary" id="trainingMore" type="button" data-training-text="more" hidden>显示更多</button>
+      </section>
+    </div>
+    <section class="training-session" id="trainingRound" aria-labelledby="trainingSessionTitle" hidden>
+      <div class="training-session-head">
+        <div>
+          <p class="training-position" id="trainingPosition"></p>
+          <h1 id="trainingSessionTitle" data-training-text="session">本轮训练</h1>
+        </div>
+        <button class="training-link-button" id="trainingBack" type="button" data-training-text="back">返回词表</button>
+      </div>
+      <progress class="training-session-meter" id="trainingRoundBar" max="1" value="0" aria-label="本轮进度" data-training-aria="roundProgress"></progress>
+      <article class="training-card" id="trainingCard">
+        <div class="training-card-header">
+          <span class="training-card-direction" id="trainingCardDirection"></span>
+          <button class="training-speak" id="trainingSpeak" type="button" data-training-text="speak">播放发音</button>
+          <button class="word-save" id="trainingCardSave" type="button" aria-pressed="false">☆</button>
+        </div>
+        <h2 class="training-card-prompt" id="trainingPrompt"></h2>
+        <p class="training-status" id="trainingRecall"></p>
+        <form class="training-spelling" id="trainingSpelling" hidden>
+          <label class="training-sr" for="trainingSpellingInput" data-training-text="spell">输入英文拼写</label>
+          <input id="trainingSpellingInput" type="text" lang="en" spellcheck="false" autocomplete="off" autocapitalize="none" autocorrect="off" maxlength="64" data-training-placeholder="spell" placeholder="输入英文拼写" required>
+          <button class="btn btn-primary" type="submit" data-training-text="check">核对拼写</button>
+        </form>
+        <button class="btn btn-secondary training-reveal" id="trainingReveal" type="button">显示释义</button>
+        <div class="training-answer" id="trainingAnswer" hidden>
+          <p class="training-meaning" id="trainingMeaning" aria-live="polite"></p>
+          <div class="training-context" id="trainingContext" hidden>
+            <p class="training-example" id="trainingExample" lang="en"></p>
+            <p class="training-status" id="trainingExampleMeaning"></p>
+          </div>
+          <button class="btn btn-secondary" type="button" id="trainingLookup" data-training-text="lookup" hidden>联网查释义</button>
+          <div class="training-grade-actions" id="trainingGrade">
+            <button class="btn btn-secondary" type="button" id="trainingAgain"><span class="training-grade-icon" aria-hidden="true">↶</span><span class="training-grade-copy"><strong data-training-text="again">忘了</strong><small data-training-text="againHint">重新巩固</small></span></button>
+            <button class="btn btn-secondary" type="button" id="trainingFuzzy"><span class="training-grade-icon" aria-hidden="true">≈</span><span class="training-grade-copy"><strong data-training-text="fuzzy">模糊</strong><small data-training-text="fuzzyHint">还有印象</small></span></button>
+            <button class="btn btn-primary" type="button" id="trainingKnown"><span class="training-grade-icon" aria-hidden="true">✓</span><span class="training-grade-copy"><strong data-training-text="known">记得</strong><small data-training-text="knownHint">能立即想起</small></span></button>
+          </div>
+          <button class="btn btn-primary" id="trainingNext" type="button" data-training-text="next" hidden>下一张</button>
+        </div>
+      </article>
+      <section class="training-result" id="trainingResult" hidden>
+        <h2 data-training-text="complete">本轮完成</h2>
+        <p id="trainingFinished" role="status"></p>
+        <p class="training-status" data-training-text="retryNote">生词会在本组再遇一次，仍不熟悉的词留待下次复习。</p>
+        <button class="btn btn-primary" id="trainingFinishBack" type="button" data-training-text="back">返回词表</button>
+      </section>
+      <p class="training-status" id="trainingRoundStatus" role="status"></p>
+    </section>
+  </main>
+</div>
+<div class="training-sr" id="trainingAnnouncement" role="status" aria-live="polite"></div>
+<div class="pwa-status" id="pwaStatus" role="status" hidden>
+  <span class="pwa-status-dot" aria-hidden="true"></span>
+  <span class="pwa-status-copy" id="pwaStatusCopy"></span>
+  <button class="pwa-refresh-btn" id="pwaRefreshBtn" type="button" data-training-text="refresh" hidden>刷新</button>
+</div>
+</body>
+</html>

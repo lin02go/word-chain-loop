@@ -131,20 +131,6 @@ html.android-os .overlay {
     padding: clamp(30px, 5.5dvh, 48px) 0 28px;
   }
 
-  html.android-os .start-title {
-    font-size: clamp(48px, 14.5vw, 60px);
-    line-height: .82;
-  }
-
-  html.android-os .start-title-zh { margin-top: 10px; }
-
-  html.android-os .start-welcome {
-    max-width: 34ch;
-    margin-top: 24px;
-    font-size: 16px;
-    line-height: 1.55;
-  }
-
   html.android-os .start-chain-sample {
     width: 100%;
     margin-top: 26px;
@@ -434,10 +420,7 @@ html.android-os .overlay {
   }
 
   html.android-os .start-hero { padding: 22px 28px 20px 0; }
-  html.android-os .start-title { flex-wrap: nowrap; font-size: clamp(42px, 7vw, 58px); }
-  html.android-os .start-title > span:first-child { flex-basis: auto; }
-  html.android-os .start-title-divider { display: inline-block; }
-  html.android-os .start-title-zh { margin-top: 0; font-size: .42em; }
+  html.android-os .start-title { font-size: clamp(42px, 7vw, 58px); }
   html.android-os .start-welcome { margin-top: 18px; font-size: 14px; }
   html.android-os .start-chain-sample { margin-top: 18px; padding-block: 7px; }
 

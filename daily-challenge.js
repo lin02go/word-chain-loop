@@ -20,7 +20,10 @@
       copied: '挑战链接已复制。', shareFailed: '分享失败，请稍后再试。', noResult: '完成今日词环后才能分享。',
       shareTitle: '每日一环 · {date}', shareText: '今日词环 #{number}\n{moves} 步闭环 · {time} · {assist}\n你能比我更快吗？',
       cardPrompt: '你能比我少一步吗？', apiSaved: '成绩已同步', apiPending: '成绩已保存在本机，联网后可再次分享。',
-      expired: '这是 {date} 的往期挑战。', invalidWord: '今日起始词在当前词库中不可用。'
+      expired: '这是 {date} 的往期挑战。', invalidWord: '今日起始词在当前词库中不可用。',
+      kicker: '每日一环 · 同日同题', homeCopy: '所有人挑战同一个起始词。用更少的词闭环，再把成绩发给好友。',
+      streakDays: '{count} 天', bestLabel: '今日最佳', streakLabel: '连续完成', countdownLabel: '距离换题',
+      undo: '撤销', closeResult: '返回今日题目', cardMoves: '步闭环'
     },
     en: {
       daily: 'Daily Loop', loading: 'Preparing today\'s loop…', unavailable: 'Today\'s loop is temporarily unavailable.',
@@ -34,9 +37,14 @@
       copied: 'Challenge link copied.', shareFailed: 'Sharing failed. Please try again.', noResult: 'Complete today\'s loop before sharing.',
       shareTitle: 'Daily Loop · {date}', shareText: 'Daily Loop #{number}\nClosed in {moves} moves · {time} · {assist}\nCan you beat me?',
       cardPrompt: 'Can you close it in one fewer move?', apiSaved: 'Result synced', apiPending: 'Saved on this device. Reconnect to create a head-to-head link.',
-      expired: 'This is an archive challenge from {date}.', invalidWord: 'The daily start word is unavailable in the current dictionary.'
+      expired: 'This is an archive challenge from {date}.', invalidWord: 'The daily start word is unavailable in the current dictionary.',
+      kicker: 'DAILY LOOP · SAME PUZZLE', homeCopy: 'Everyone gets the same opening word. Close the loop in fewer moves, then challenge a friend.',
+      streakDays: '{count} days', bestLabel: "Today's best", streakLabel: 'Current streak', countdownLabel: 'New puzzle in',
+      undo: 'Undo', closeResult: "Back to today's puzzle", cardMoves: 'MOVES'
     }
   };
+
+  if (window.WordLoopI18n) WordLoopI18n.extend("daily", TEXT);
 
   function el(id) { return document.getElementById(id); }
   function canUseBackend() {
@@ -44,7 +52,7 @@
   }
 
   function language() {
-    return typeof window.currentLanguage === 'string' && window.currentLanguage === 'en' ? 'en' : 'zh';
+    return window.WordLoopI18n ? WordLoopI18n.language() : 'zh';
   }
 
   function text(key, params) {
@@ -745,6 +753,12 @@
   };
 
   DailyChallengeController.prototype.renderEntry = function(message) {
+    var headings = {
+      dailyKicker: text('kicker'), dailyHomeTitle: text('daily'), dailyHomeCopy: text('homeCopy'),
+      dailyStartBtn: text('start'), dailyBestLabel: text('bestLabel'),
+      dailyStreakLabel: text('streakLabel'), dailyCountdownLabel: text('countdownLabel')
+    };
+    Object.keys(headings).forEach(function(id) { if (el(id)) el(id).textContent = headings[id]; });
     if (!this.challenge) return;
     if (message !== undefined) this.entryMessage = message;
     message = this.entryMessage || '';
@@ -758,19 +772,13 @@
       dailyEntryStatus: message || '',
       dailyDateLabel: this.challenge.date,
       dailyStampNumber: '#' + String(this.challenge.number).padStart(3, '0'),
-      dailyKicker: language() === 'en' ? 'DAILY LOOP · SAME PUZZLE' : '每日一环 · 同日同题',
-      dailyHomeTitle: language() === 'en' ? text('daily') : (this.challenge.title || text('daily')),
-      dailyHomeCopy: language() === 'en' ? 'Everyone gets the same opening word. Close the loop in fewer moves, then challenge a friend.' : '所有人挑战同一个起始词。用更少的词闭环，再把成绩发给好友。',
+      dailyHomeTitle: language() === 'zh' ? (this.challenge.title || text('daily')) : text('daily'),
       dailyStartWord: this.challenge.startWord,
       dailyTarget: this.challenge.startWord.slice(-2).toUpperCase() + ' → ' + this.challenge.startWord.slice(0, 2).toUpperCase(),
       dailyBest: best ? text('resultMeta', { moves: best.moves, time: formatDuration(best.elapsedMs), assist: text(best.assisted ? 'assisted' : 'unassisted') }) : '--',
-      dailyStreak: language() === 'en' ? streakCount + (streakCount === 1 ? ' day' : ' days') : streakCount + ' 天',
+      dailyStreak: language() === 'en' && streakCount === 1 ? '1 day' : text('streakDays', { count: streakCount }),
       dailyCountdown: formatCountdown(this.challenge.resetAt - Date.now()),
-      dailyBestLabel: language() === 'en' ? 'Today\'s best' : '今日最佳',
-      dailyStreakLabel: language() === 'en' ? 'Current streak' : '连续完成',
-      dailyCountdownLabel: language() === 'en' ? 'New puzzle in' : '距离换题',
-      dailyStatus: message || '',
-      dailyStartBtn: text('start')
+      dailyStatus: message || ''
     };
     Object.keys(values).forEach(function(id) { if (el(id)) el(id).textContent = values[id]; });
     var entry = el('dailyChallengeEntry');
@@ -792,7 +800,7 @@
         text('moves', { count: this.currentMoves() }),
       dailyTimer: formatDuration(this.currentElapsed()),
       dailyResetCountdown: text('resetsIn', { time: formatCountdown(this.challenge.resetAt - Date.now()) }),
-      dailyBackBtn: text('back'), dailyUndoBtn: language() === 'en' ? 'Undo' : '撤销'
+      dailyBackBtn: text('back'), dailyUndoBtn: text('undo')
     };
     Object.keys(values).forEach(function(id) { if (el(id)) el(id).textContent = values[id]; });
     var assisted = el('dailyAssistedBadge');
@@ -865,7 +873,7 @@
     if (el('dailyDownloadBtn')) el('dailyDownloadBtn').textContent = text('download');
     if (el('dailyReplayBtn')) el('dailyReplayBtn').textContent = text('restart');
     if (el('dailyResultCloseBtn')) el('dailyResultCloseBtn').setAttribute('aria-label', text('close'));
-    if (el('dailyCloseBtn')) el('dailyCloseBtn').textContent = language() === 'en' ? 'Back to today\'s puzzle' : '返回今日题目';
+    if (el('dailyCloseBtn')) el('dailyCloseBtn').textContent = text('closeResult');
     overlay.classList.add('show');
     var focusTarget = el('dailyShareBtn') || el('dailyResultCloseBtn');
     if (focusTarget) focusTarget.focus();
@@ -877,6 +885,14 @@
   };
 
   DailyChallengeController.prototype.refreshLanguage = function() {
+    var previousMessage = this.entryMessage;
+    var self = this;
+    Object.keys(TEXT).some(function(locale) {
+      var key = Object.keys(TEXT[locale]).find(function(name) { return TEXT[locale][name] === previousMessage; });
+      if (!key) return false;
+      self.entryMessage = text(key);
+      return true;
+    });
     this.renderEntry();
     if (this.active) this.renderHud();
     var overlay = el('dailyOverlay') || el('dailyResultOverlay');
@@ -974,11 +990,11 @@
     context.fillStyle = '#f2eee5'; context.fillRect(0, 0, canvas.width, canvas.height);
     context.fillStyle = '#181816'; context.fillRect(72, 72, 1056, 10);
     context.font = '600 34px ui-monospace, monospace'; context.fillText('WORD LOOP / DAILY', 88, 155);
-    context.font = '700 92px Georgia, serif'; context.fillText(text('daily'), 88, 295);
+    context.font = '700 92px Georgia, serif'; context.fillText(text('daily'), 88, 295, 1024);
     context.fillStyle = '#68635a'; context.font = '32px system-ui, sans-serif';
     context.fillText(result.date + '  ·  #' + (result.issue || this.challenge.number), 88, 370);
     context.fillStyle = '#181816'; context.font = '700 160px Georgia, serif'; context.fillText(String(result.moves), 88, 615);
-    context.font = '32px system-ui, sans-serif'; context.fillText(language() === 'en' ? 'MOVES' : '步闭环', 330, 600);
+    context.font = '32px system-ui, sans-serif'; context.fillText(text('cardMoves'), 330, 600);
     context.fillStyle = '#68635a'; context.fillText(formatDuration(result.elapsedMs) + '  ·  ' + text(result.assisted ? 'assisted' : 'unassisted'), 88, 690);
     context.strokeStyle = '#bbb3a5'; context.lineWidth = 2; context.strokeRect(88, 780, 1024, 230);
     context.fillStyle = '#8f321f'; context.font = '600 36px ui-monospace, monospace'; context.fillText(this.pairTrail(result.chain), 125, 895, 950);

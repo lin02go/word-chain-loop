@@ -59,7 +59,9 @@
     }
   };
 
-  function language() { return typeof currentLanguage === 'string' && currentLanguage === 'en' ? 'en' : 'zh'; }
+  if (window.WordLoopI18n) WordLoopI18n.extend("workshop", TEXT);
+
+  function language() { return window.WordLoopI18n ? WordLoopI18n.language() : 'zh'; }
   function text(key, params) {
     var value = (TEXT[language()] || TEXT.zh)[key] || key;
     if (!params) return value;

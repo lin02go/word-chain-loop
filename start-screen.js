@@ -1,6 +1,78 @@
 (function() {
   'use strict';
 
+  var START_QUOTES = [
+    "No cross, no crown.",
+    "Sometime ever, sometime never.",
+    "In the dull and boring world, there is also occasional luck.",
+    "Treat yourself well.",
+    "No fear of words, no fear of years.",
+    "Don’t let the past steal your present.",
+    "Better late than never.",
+    "Stars can’t shine without darkness.",
+    "Be cheerful and hopeful.",
+    "Have the ability to love oneself, have the strength to love others.",
+    "Spend your life in your own way.",
+    "Life is short and you deserve to be happy.",
+    "Time is that we do not come loose.",
+    "You can’t be perfect but you can be unique.",
+    "You don’t have time to be timid.",
+    "It’s up to you how far you’ll go.",
+    "To laugh at yourself is to love yourself.",
+    "Make each day your masterpiece.",
+    "Travel far enough you meet yourself.",
+    "Above all, don’t lie to yourself.",
+    "Light tomorrow with today.",
+    "Don’t compare your life with others. There’s no comparison between the sun and the moon. They shine when it’s their time.",
+    "I am not afraid of tomorrow for I have seen yesterday and love today.",
+    "Give free to him when you fall in love and give free to love when you don’t love.",
+    "The greatest test of courage on earth is to bear defeat without losing heart.",
+    "A man’s best friends are his ten fingers.",
+    "Only they who fulfill their duties in everyday matters will fulfill them on great occasions.",
+    "The shortest way to do many things is to only one thing at a time.",
+    "All things in their being are good for something.",
+    "There’s only one corner of the universe you can be sure of improving, and that’s your own self.",
+    "Difficult circumstances serve as a textbook of life for people.",
+    "The world is like a mirror: Frown at it and it frowns at you; smile, and it smiles too.",
+    "Failure is the mother of success.",
+    "The reason why a great man is great is that he resolves to be a great man.",
+    "Journey of a thousand miles begins with single step.",
+    "The first step is as good as half over.",
+    "Genius is an infinite capacity for taking pains.",
+    "A man is only as good as what he loves.",
+    "I know that my future is not just a dream.",
+    "Energy and persistent conquer all things.",
+    "I will greet this day with love in my heart.",
+    "The good seaman is known in bad weather.",
+    "Quitters never win and winners never quit.",
+    "You’re unique, nothing can replace you.",
+    "Understand yourself in order to better understanding others.",
+    "Better to light one candle than to curse the darkness.",
+    "Victory won’t come to me unless I go to it.",
+    "The reason why a great man is great is that he resolves himself to be a great man.",
+    "Don’t worry about the vague future, just strive for the clear present.",
+    "The best preparation for tomorrow is doing your best today.",
+    "Knowledge can change your fate and English can accomplish your future.",
+    "A man is not old until regrets take the place of dreams.",
+    "Don’t let a little dispute break up a great friendship.",
+    "Better to do something imperfectly than to do nothing flawlessly.",
+    "Actually it is just in an idea when feel oneself can achieve and cannot achieve.",
+    "While there is life there is hope.",
+    "Being yourself is an honor, because nobody else can be you.",
+    "I can make it through the rain. I can stand up once again on my own.",
+    "There are so many beautiful reasons to be happy.",
+    "Whether you fail or fly, at least you tried.",
+    "Time waits for no one. Treasure every moment you have.",
+    "Being entirely honest with oneself is a good exercise.",
+    "Pessimism leads to weakness, optimism to power.",
+    "You make a life out of what you have, not what you’re missing.",
+    "People are lonely because they build walls instead of bridges.",
+    "Clear thinking requires courage rather than intelligence.",
+    "Inside of every problem lies an opportunity.",
+    "If you really look closely, most overnight successes took a long time.",
+    "You must expect great things of yourself before you can do them."
+  ];
+
   function StartScreenController() {
     this.screen = document.getElementById('startScreen');
     this.welcomePanel = document.getElementById('startWelcomePanel');
@@ -9,6 +81,8 @@
     this.shell = this.screen.querySelector('.start-shell');
     this.page = document.querySelector('.page');
     this.lastFocused = null;
+    var quote = this.screen.querySelector('.start-quote');
+    if (quote) quote.textContent = START_QUOTES[Math.floor(Math.random() * START_QUOTES.length)];
     this.bindUI();
     this.show();
     try {
@@ -30,6 +104,12 @@
 
   StartScreenController.prototype.bindUI = function() {
     var self = this;
+    this.screen.addEventListener('keydown', function(event) {
+      if (event.key === 'Tab' || event.key.indexOf('Arrow') === 0) self.screen.classList.add('is-keyboard-nav');
+    });
+    this.screen.addEventListener('pointerdown', function() {
+      self.screen.classList.remove('is-keyboard-nav');
+    });
     document.getElementById('startGameBtn').addEventListener('click', function() {
       self.showModePicker();
     });

@@ -1,18 +1,24 @@
 'use strict';
 
-var SHELL_CACHE = 'word-loop-shell-v38';
+var SHELL_CACHE = 'word-loop-shell-v47';
 var SHELL_FILES = [
   './',
   './index.html',
   './word-chain-game.html',
   './word-chain-game-android.html',
+  './word-chain-game-ios.html',
+  './word-chain-game-harmony.html',
+  './word-training.html',
   './reset-password.html',
   './manifest.webmanifest',
   './manifest-android.webmanifest',
+  './manifest-ios.webmanifest',
+  './manifest-harmony.webmanifest',
   './game.css',
   './campaign.css',
   './daily-challenge.css',
   './word-definitions.css',
+  './word-training.css',
   './achievements.css',
   './user-system.css',
   './word-feedback.css',
@@ -22,6 +28,8 @@ var SHELL_FILES = [
   './motion.css',
   './pwa.css',
   './android.css',
+  './ios.css',
+  './harmony-page.css',
   './dictionary-core.js',
   './dictionary-extended.js',
   './game.js',
@@ -33,12 +41,19 @@ var SHELL_FILES = [
   './achievements.js',
   './user-system.js',
   './word-definitions.js',
+  './word-training.js',
+  './word-training-page.js',
+  './locales.js',
   './word-feedback.js',
   './workshop.js',
   './reset-password.js',
   './motion.js',
   './pwa.js',
   './android.js',
+  './ios.js',
+  './harmony-page.js',
+  './assets/home-rose-watercolor.webp',
+  './assets/home-rose-watercolor-still.webp',
   './assets/icons/icon-32.png',
   './assets/icons/icon-180.png',
   './assets/icons/icon-192.png',
@@ -86,7 +101,10 @@ self.addEventListener('fetch', function(event) {
         return response;
       }).catch(function() {
         return caches.match(request, { ignoreSearch: true }).then(function(cached) {
-          return cached || caches.match('./word-chain-game.html');
+          if (cached) return cached;
+          var pathname = new URL(request.url).pathname;
+          var offlinePage = /\/word-training(?:\.html)?\/?$/.test(pathname) ? './word-training.html' : './word-chain-game.html';
+          return caches.match(offlinePage);
         });
       })
     );

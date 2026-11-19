@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f3f0e7">
+<meta name="description" content="接住单词末尾的两个字母，把词链绕回最初的开头。">
+<meta property="og:title" content="词环 · Word Loop">
+<meta property="og:description" content="接住词尾，绕回词首。可安装、可离线游玩的英文词环游戏。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://word-chain-loop.pages.dev/word-chain-game-harmony.html">
+<meta property="og:image" content="https://word-chain-loop.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="词环 · Word Loop">
+<meta name="twitter:description" content="接住词尾，绕回词首。可安装、可离线游玩的英文词环游戏。">
+<meta name="twitter:image" content="https://word-chain-loop.pages.dev/og.png">
+<meta name="application-name" content="词环 · Word Loop">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="词环">
+<title>词环 · Word Loop · HarmonyOS</title>
+<link rel="manifest" href="manifest-harmony.webmanifest">
+<link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <link rel="stylesheet" href="game.css?v=7">
+  <link rel="stylesheet" href="campaign.css?v=7">
+  <link rel="stylesheet" href="daily-challenge.css?v=4">
+  <link rel="stylesheet" href="word-definitions.css?v=2">
+  <link rel="stylesheet" href="word-training.css?v=6">
+  <link rel="stylesheet" href="achievements.css?v=1">
+  <link rel="stylesheet" href="user-system.css?v=2">
+  <link rel="stylesheet" href="word-feedback.css?v=1">
+  <link rel="stylesheet" href="workshop.css?v=1">
+  <link rel="stylesheet" href="start-screen.css?v=8">
+  <link rel="stylesheet" href="motion.css?v=3">
+  <link rel="stylesheet" href="pwa.css?v=2">
+  <link rel="stylesheet" href="harmony-page.css?v=1">
+  <script src="locales.js?v=1" defer></script>
+  <script src="dictionary-core.js?v=1" defer></script>
+  <script src="harmony-page.js?v=1" defer></script>
+</head>
+<body>
+
+<a class="skip-link" href="#gameContent" data-i18n="skipToGame">跳到游戏内容</a>
+<section class="start-screen" id="startScreen" aria-labelledby="startTitle">
+  <div class="start-shell">
+    <header class="start-header">
+      <div class="start-brandline">
+        <span data-i18n="startEdition">双字母接龙游戏</span>
+      </div>
+      <div class="start-header-actions">
+        <button class="pwa-install-btn" type="button" data-pwa-install data-i18n="installApp" hidden>安装应用</button>
+        <div class="language-switch" data-i18n-aria="languageLabel">
+          <button class="language-btn active" type="button" data-language="zh">中文</button>
+          <button class="language-btn" type="button" data-language="en">English</button>
+          <button class="language-btn" type="button" data-language="ja">日本語</button>
+          <button class="language-btn" type="button" data-language="ko">한국어</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="start-main">
+      <section class="start-hero">
+        <h1 class="start-title" id="startTitle" data-i18n-aria="gameName" aria-label="词环">
+          <span class="start-title-en" lang="en" translate="no">WORD</span>
+          <span class="start-title-zh" data-i18n="gameName">词环</span>
+          <span class="start-title-en" lang="en" translate="no">LOOP</span>
+        </h1>
+        <picture class="start-rose">
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/home-rose-watercolor-still.webp">
+          <img src="assets/home-rose-watercolor.webp" width="463" height="400" alt="" fetchpriority="low" decoding="async" draggable="false">
+        </picture>
+
+        <div class="start-chain-sample" role="img" data-i18n-aria="startExample" aria-label="闭环示例：embrace 接 cede，再接 deem，最后回到 em。">
+          <span class="sample-word sample-word-start"><span class="sample-pair sample-pair-loop">em</span><span>bra</span><span class="sample-pair sample-pair-head">ce</span></span>
+          <span class="sample-arrow">→</span>
+          <span class="sample-word"><span class="sample-pair sample-pair-head">ce</span><span class="sample-pair sample-pair-tail">de</span></span>
+          <span class="sample-arrow">→</span>
+          <span class="sample-word sample-word-end"><span class="sample-pair sample-pair-tail">de</span><span class="sample-pair sample-pair-loop">em</span></span>
+        </div>
+        <blockquote class="start-quote" lang="en" translate="no"></blockquote>
+      </section>
+
+      <aside class="start-decision" aria-live="polite">
+        <div class="start-decision-inner start-welcome-panel" id="startWelcomePanel">
+          <div class="start-actions">
+            <button class="start-action start-action-primary" id="startGameBtn" type="button" data-i18n="startGame">开始游戏</button>
+            <a class="start-action start-action-training" href="./word-training.html?from=harmony" data-i18n="trainingOpen">单词训练</a>
+            <button class="start-action" id="startLoginBtn" type="button">
+              <span id="startLoginLabel">登录</span><span class="start-login-note" id="startLoginNote">保存游戏进度</span>
+            </button>
+            <button class="start-action" id="startAboutBtn" type="button" data-i18n="aboutUs">关于作者</button>
+          </div>
+        </div>
+
+        <div class="start-decision-inner start-mode-picker" id="startModePicker" hidden>
+          <h2 data-i18n="chooseModeTitle">今天想怎样玩？</h2>
+          <div class="start-mode-list">
+            <button class="start-mode-option start-mode-option-daily" type="button" data-start-mode="daily">
+              <span><strong class="start-mode-name" data-i18n="dailyMode">每日</strong><small class="start-mode-copy" data-i18n="startDailyCopy">所有人同题，完成后向好友发起挑战。</small></span>
+              <span class="start-mode-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="start-mode-option" type="button" data-start-mode="casual">
+              <span><strong class="start-mode-name" data-i18n="casualMode">休闲</strong><small class="start-mode-copy" data-i18n="startCasualCopy">自由选择难度，随时开始一个新词环。</small></span>
+              <span class="start-mode-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="start-mode-option" type="button" data-start-mode="campaign">
+              <span><strong class="start-mode-name" data-i18n="campaignMode">闯关</strong><small class="start-mode-copy" data-i18n="startCampaignCopy">挑战固定关卡、最大步数和三星目标。</small></span>
+              <span class="start-mode-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="start-mode-option" type="button" data-start-mode="workshop">
+              <span><strong class="start-mode-name" data-i18n="workshopMode">工坊</strong><small class="start-mode-copy" data-i18n="startWorkshopCopy">设计、试玩并提交你自己的词环关卡。</small></span>
+              <span class="start-mode-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <button class="start-back" id="startModeBackBtn" type="button" data-i18n="backToWelcome">← 返回</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="start-about" id="startAbout" role="dialog" aria-modal="true" aria-labelledby="startAboutTitle" hidden>
+    <div class="start-about-card">
+      <div class="start-about-head">
+        <h2 id="startAboutTitle" data-i18n="aboutTitle">关于作者</h2>
+        <button class="start-about-close" id="startAboutClose" type="button" data-i18n-aria="closeAbout" aria-label="关闭关于作者">×</button>
+      </div>
+      <section class="start-about-section" aria-labelledby="authorIntroTitle">
+        <h3 id="authorIntroTitle" data-i18n="authorIntroTitle">作者介绍</h3>
+        <p data-i18n="authorCopy">一名 XJTU 统计专业的大二学生，喜欢英语。</p>
+      </section>
+      <section class="start-about-section" aria-labelledby="aboutWhyTitle">
+        <h3 id="aboutWhyTitle" data-i18n="aboutWhyTitle">为什么做「词环」</h3>
+        <p data-i18n="aboutCopy">高中时，我发明了词环这个游戏，那时只能在纸上玩。如今有了 AI 工具的帮助，我终于能把它搬到线上，与大家分享，也希望更多人能从游戏中感受到英语的趣味。</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<div class="account-overlay" id="accountOverlay" role="dialog" aria-modal="true" aria-labelledby="accountTitle" hidden>
+  <div class="account-card">
+    <header class="account-card-head">
+      <div>
+        <p class="account-kicker" id="accountKicker">PLAYER PROFILE · CLOUD SAVE</p>
+        <h2 id="accountTitle">玩家档案</h2>
+      </div>
+      <button class="account-close" id="accountCloseBtn" type="button" aria-label="关闭玩家档案">×</button>
+    </header>
+    <section class="account-auth-view" id="accountAuthView">
+      <div class="account-auth-tabs" role="tablist" aria-label="账户操作">
+        <button id="accountLoginTab" class="is-active" type="button" role="tab" aria-selected="true" data-auth-mode="login">登录</button>
+        <button id="accountRegisterTab" type="button" role="tab" aria-selected="false" data-auth-mode="register">注册</button>
+      </div>
+      <p class="account-auth-intro" id="accountAuthIntro">登录后可跨设备保存词环进度。</p>
+      <form class="account-auth-form" id="accountAuthForm">
+        <label for="accountAuthEmail" id="accountEmailLabel">邮箱</label>
+        <input id="accountAuthEmail" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" required>
+        <div id="accountRegisterFields" hidden>
+          <label for="accountRegisterNickname" id="accountRegisterNicknameLabel">玩家昵称</label>
+          <input id="accountRegisterNickname" name="nickname" type="text" minlength="2" maxlength="24" autocomplete="nickname">
+        </div>
+        <label for="accountAuthPassword" id="accountPasswordLabel">密码</label>
+        <div class="account-password-row">
+          <input id="accountAuthPassword" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required>
+          <button id="accountPasswordToggle" type="button" aria-label="显示密码">显示</button>
+        </div>
+        <p class="account-hint" id="accountPasswordHint">至少 10 个字符。</p>
+        <button class="account-auth-submit" id="accountAuthSubmit" type="submit">登录</button>
+      </form>
+      <p class="account-auth-security" id="accountAuthSecurity">密码经加盐派生后保存；本站不会读取或保存明文密码。</p>
+    </section>
+    <div class="account-profile-view" id="accountProfileView" hidden>
+      <section class="account-identity">
+        <div class="account-avatar" id="accountAvatar" aria-hidden="true">W</div>
+        <div>
+          <strong id="accountDisplayName">玩家</strong>
+          <span id="accountEmail"></span>
+        </div>
+        <span class="account-status" id="accountStatus">已登录</span>
+      </section>
+      <section class="account-stats" aria-label="玩家进度">
+        <div><strong id="accountLoops">0</strong><span id="accountLoopsLabel">完成词环</span></div>
+        <div><strong id="accountLevels">0 / 100</strong><span id="accountLevelsLabel">闯关完成</span></div>
+        <div><strong id="accountStars">0</strong><span id="accountStarsLabel">累计星数</span></div>
+      </section>
+      <form class="account-profile-form" id="accountProfileForm">
+        <label for="accountNickname" id="accountNicknameLabel">玩家昵称</label>
+        <div class="account-field-row">
+          <input id="accountNickname" name="nickname" type="text" minlength="2" maxlength="24" autocomplete="nickname" required>
+          <button type="submit" id="accountSaveBtn">保存</button>
+        </div>
+        <p class="account-hint" id="accountNicknameHint">2–24 个字符，只用于词环内展示。</p>
+      </form>
+      <section class="account-cloud">
+        <div class="account-cloud-copy">
+          <strong id="accountCloudTitle">云端进度</strong>
+          <span id="accountCloudStatus">正在检查同步状态…</span>
+        </div>
+        <div class="account-cloud-actions">
+          <button type="button" id="accountBackupBtn">立即同步</button>
+          <button type="button" id="accountRestoreBtn">恢复到此设备</button>
+        </div>
+      </section>
+      <footer class="account-footer">
+        <span id="accountPrivacy">账户和游戏进度保存在 Cloudflare；词环不会保存你的明文密码。</span>
+        <button id="accountSignOut" type="button">退出登录</button>
+      </footer>
+    </div>
+    <div class="account-message" id="accountMessage" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="workshop-overlay" id="workshopOverlay" role="dialog" aria-modal="true" aria-labelledby="workshopTitle" hidden>
+  <div class="workshop-shell">
+    <header class="workshop-head">
+      <div>
+        <p class="workshop-kicker" id="workshopKicker">COMMUNITY LEVEL LAB</p>
+        <h2 id="workshopTitle">关卡工坊</h2>
+        <p id="workshopIntro">从一个起始词出发，让系统验证路线，再把你的设计交给其他玩家。</p>
+      </div>
+      <button class="workshop-close" id="workshopCloseBtn" type="button" aria-label="关闭关卡工坊">×</button>
+    </header>
+
+    <nav class="workshop-tabs" role="tablist" aria-label="关卡工坊栏目">
+      <button class="is-active" id="workshopCreateTab" type="button" role="tab" aria-selected="true" data-workshop-tab="create">制作关卡</button>
+      <button id="workshopMineTab" type="button" role="tab" aria-selected="false" data-workshop-tab="mine">我的投稿</button>
+      <button id="workshopCommunityTab" type="button" role="tab" aria-selected="false" data-workshop-tab="community">社区关卡</button>
+      <button id="workshopReviewTab" type="button" role="tab" aria-selected="false" data-workshop-tab="review" hidden>审核台</button>
+    </nav>
+
+    <div class="workshop-body">
+      <section class="workshop-panel is-active" id="workshopCreatePanel" role="tabpanel">
+        <form class="workshop-create-grid" id="workshopForm">
+          <div class="workshop-editor">
+            <div class="workshop-step-label"><span>01</span><strong id="workshopDesignLabel">定义关卡</strong></div>
+            <label for="workshopLevelTitle" id="workshopTitleLabel">关卡名称</label>
+            <input id="workshopLevelTitle" name="title" type="text" maxlength="60" placeholder="给这条词环起个名字" required>
+
+            <div class="workshop-field-pair">
+              <div>
+                <label for="workshopStartWord" id="workshopStartLabel">起始词</label>
+                <input id="workshopStartWord" name="startWord" type="text" minlength="3" maxlength="45" pattern="[A-Za-z]+" autocomplete="off" spellcheck="false" placeholder="例如：remarkable" required>
+              </div>
+              <fieldset>
+                <legend id="workshopDifficultyLabel">难度</legend>
+                <div class="workshop-difficulties">
+                  <label><input type="radio" name="workshopDifficulty" value="easy"><span id="workshopEasyLabel">简单</span></label>
+                  <label><input type="radio" name="workshopDifficulty" value="medium" checked><span id="workshopMediumLabel">标准</span></label>
+                  <label><input type="radio" name="workshopDifficulty" value="hard"><span id="workshopHardLabel">困难</span></label>
+                </div>
+              </fieldset>
+            </div>
+
+            <label for="workshopDescription" id="workshopDescriptionLabel">设计说明（选填）</label>
+            <textarea id="workshopDescription" name="description" maxlength="400" rows="4" placeholder="说说这关有趣在哪里，或给审核者留一句话。"></textarea>
+            <label class="workshop-check"><input id="workshopShowCreator" type="checkbox" checked><span id="workshopCreatorLabel">发布后显示我的玩家昵称</span></label>
+          </div>
+
+          <aside class="workshop-analysis" aria-live="polite">
+            <div class="workshop-step-label"><span>02</span><strong id="workshopVerifyLabel">验证词环</strong></div>
+            <div class="workshop-loop-rail" id="workshopLoopRail" data-state="idle">
+              <span class="workshop-rail-word" id="workshopRailWord">start word</span>
+              <span class="workshop-rail-pair workshop-rail-tail" id="workshopTailPair">--</span>
+              <span class="workshop-rail-arrow" aria-hidden="true">→</span>
+              <span class="workshop-rail-pair workshop-rail-head" id="workshopHeadPair">--</span>
+              <span class="workshop-rail-return" aria-hidden="true"></span>
+            </div>
+            <p class="workshop-analysis-status" id="workshopAnalysisStatus">输入起始词后，系统会检查它是否适合成为一关。</p>
+            <dl class="workshop-metrics" id="workshopMetrics" hidden>
+              <div><dt id="workshopMetricShortestLabel">最少追加</dt><dd id="workshopMetricShortest">--</dd></div>
+              <div><dt id="workshopMetricRoutesLabel">最短解数</dt><dd id="workshopMetricRoutes">--</dd></div>
+              <div><dt id="workshopMetricBranchesLabel">首步选择</dt><dd id="workshopMetricBranches">--</dd></div>
+              <div><dt id="workshopMetricClosersLabel">优质收尾</dt><dd id="workshopMetricClosers">--</dd></div>
+            </dl>
+            <div class="workshop-route" id="workshopRoute" hidden>
+              <span id="workshopRouteLabel">系统最短路径</span>
+              <div id="workshopRouteWords"></div>
+            </div>
+            <div class="workshop-submit-gate">
+              <div><span>03</span><strong id="workshopTestLabel">亲自试玩后提交</strong></div>
+              <p id="workshopTestStatus">先通过系统验证，再完成一次试玩。</p>
+            </div>
+            <div class="workshop-actions">
+              <button class="btn btn-secondary" id="workshopTestBtn" type="button" disabled>试玩这一关</button>
+              <button class="btn btn-primary" id="workshopSubmitBtn" type="submit" disabled>提交审核</button>
+            </div>
+            <p class="workshop-message" id="workshopMessage" role="status"></p>
+          </aside>
+        </form>
+      </section>
+
+      <section class="workshop-panel" id="workshopMinePanel" role="tabpanel" hidden>
+        <header class="workshop-section-head"><div><p id="workshopMineKicker">YOUR SUBMISSIONS</p><h3 id="workshopMineTitle">我的投稿</h3></div><button id="workshopMineRefresh" type="button">刷新</button></header>
+        <div class="workshop-list" id="workshopMineList"></div>
+      </section>
+
+      <section class="workshop-panel" id="workshopCommunityPanel" role="tabpanel" hidden>
+        <header class="workshop-section-head"><div><p id="workshopCommunityKicker">CURATED BY PLAYERS</p><h3 id="workshopCommunityTitle">社区关卡</h3></div><button id="workshopCommunityRefresh" type="button">刷新</button></header>
+        <div class="workshop-list workshop-community-list" id="workshopCommunityList"></div>
+      </section>
+
+      <section class="workshop-panel" id="workshopReviewPanel" role="tabpanel" hidden>
+        <header class="workshop-section-head"><div><p id="workshopReviewKicker">EDITORIAL DESK</p><h3 id="workshopReviewTitle">待审核关卡</h3></div><button id="workshopReviewRefresh" type="button">刷新</button></header>
+        <div class="workshop-list" id="workshopReviewList"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="container" id="gameContent" tabindex="-1">
+    <header class="header">
+      <nav class="utility-bar" data-i18n-aria="puzzleMetadata">
+        <div class="utility-actions">
+          <button class="start-home-link" id="returnHomeBtn" type="button" data-i18n="home">首页</button>
+          <button class="account-menu-btn" id="accountMenuBtn" type="button" aria-label="登录或查看玩家档案"><span class="account-menu-dot" aria-hidden="true"></span><span id="accountMenuLabel">登录</span></button>
+          <button class="workshop-open-btn" id="workshopOpenBtn" type="button">关卡工坊</button>
+          <a class="training-open" href="./word-training.html?from=harmony" data-i18n="trainingOpen">单词训练</a>
+          <button class="pwa-install-btn" type="button" data-pwa-install data-i18n="installApp" hidden>安装应用</button>
+          <div class="language-switch" data-i18n-aria="languageLabel">
+            <button class="language-btn active" type="button" data-language="zh">中文</button>
+            <button class="language-btn" type="button" data-language="en">English</button>
+          <button class="language-btn" type="button" data-language="ja">日本語</button>
+          <button class="language-btn" type="button" data-language="ko">한국어</button>
+          </div>
+        </div>
+      </nav>
+      <div class="masthead">
+        <h1 class="brand-lockup"><span lang="en" translate="no">WORD LOOP</span><span class="brand-divider" aria-hidden="true">｜</span><span class="brand-zh" data-i18n="gameName">词环</span></h1>
+        <div class="mode-control">
+          <div class="game-mode-select" data-i18n-aria="gameModeLabel">
+            <button class="game-mode-btn" type="button" data-game-mode="daily" data-i18n="dailyMode">每日</button>
+            <button class="game-mode-btn active" type="button" data-game-mode="casual" data-i18n="casualMode">休闲</button>
+            <button class="game-mode-btn" type="button" data-game-mode="campaign" data-i18n="campaignMode">闯关</button>
+          </div>
+          <div class="diff-select" id="diffSelect" data-i18n-aria="difficultyLabel">
+            <button class="diff-btn" type="button" data-diff="easy" data-i18n="difficultyEasy" aria-pressed="false">简单</button>
+            <button class="diff-btn active" type="button" data-diff="medium" data-i18n="difficultyMedium" aria-pressed="true">标准</button>
+            <button class="diff-btn" type="button" data-diff="hard" data-i18n="difficultyHard" aria-pressed="false">困难</button>
+          </div>
+          <p class="mode-description" id="modeDescription" hidden></p>
+        </div>
+      </div>
+    </header>
+
+    <section class="daily-home" id="dailyHome" hidden aria-labelledby="dailyHomeTitle">
+      <div class="daily-stamp" aria-hidden="true">
+        <span id="dailyDateLabel">TODAY</span>
+        <strong id="dailyStampNumber">#001</strong>
+      </div>
+      <div class="daily-home-main">
+        <p class="section-kicker" id="dailyKicker">DAILY LOOP · SAME PUZZLE</p>
+        <h2 id="dailyHomeTitle">今日一环</h2>
+        <p class="daily-home-copy" id="dailyHomeCopy">所有人挑战同一个起始词。用更少的词闭环，再把成绩发给好友。</p>
+        <div class="daily-word-lockup">
+          <span id="dailyStartWord" translate="no">——</span>
+          <small id="dailyTarget">-- → --</small>
+        </div>
+        <button class="btn btn-primary daily-start" id="dailyStartBtn" type="button">开始今日挑战</button>
+        <p class="daily-status" id="dailyStatus" role="status" aria-live="polite"></p>
+      </div>
+      <dl class="daily-ledger">
+        <div><dt id="dailyBestLabel">今日最佳</dt><dd id="dailyBest">--</dd></div>
+        <div><dt id="dailyStreakLabel">连续完成</dt><dd id="dailyStreak">0 天</dd></div>
+        <div><dt id="dailyCountdownLabel">距离换题</dt><dd id="dailyCountdown">--:--:--</dd></div>
+      </dl>
+    </section>
+
+    <section class="campaign-home" id="campaignHome" hidden aria-labelledby="campaignHomeTitle">
+      <div class="campaign-home-head">
+        <div>
+          <p class="section-kicker" id="campaignKicker">CAMPAIGN · 100 LEVELS</p>
+          <h2 id="campaignHomeTitle">百关词链挑战</h2>
+          <p class="campaign-home-copy" id="campaignHomeCopy" hidden></p>
+        </div>
+        <div class="campaign-overview" aria-label="闯关进度">
+          <div class="campaign-progress-block">
+            <div class="campaign-progress-value" id="campaignProgressValue">0 / 100</div>
+            <div class="campaign-progress-label" id="campaignProgressLabel">已完成关卡</div>
+          </div>
+          <div class="campaign-stars-block">
+            <div class="campaign-stars-value" id="campaignTotalStars">0</div>
+            <div class="campaign-progress-label" id="campaignStarsLabel">累计星数</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="campaign-proofbook">
+        <nav class="campaign-groups" aria-labelledby="campaignGroupsTitle">
+          <h3 id="campaignGroupsTitle">关卡分组</h3>
+          <div class="campaign-group-list" id="campaignGroupList"></div>
+        </nav>
+
+        <section class="campaign-sheet" aria-labelledby="campaignGroupTitle">
+          <header class="campaign-sheet-head">
+            <h3 id="campaignGroupTitle">第 1 组 · 01–10 关</h3>
+            <span id="campaignGroupProgress">本组 0 / 10</span>
+          </header>
+          <div class="level-grid" id="campaignLevelGrid"></div>
+        </section>
+
+        <aside class="campaign-detail" aria-labelledby="campaignDetailLevel" aria-live="polite">
+          <p class="campaign-detail-kicker" id="campaignDetailKicker">当前关卡</p>
+          <h3 id="campaignDetailLevel">第 01 关</h3>
+          <div class="campaign-detail-word" id="campaignDetailWord" translate="no">remarkable</div>
+          <dl class="campaign-detail-list">
+            <div><dt id="campaignDetailMinimumLabel">最短中间词数</dt><dd id="campaignDetailMinimum">1</dd></div>
+            <div><dt id="campaignDetailTargetLabel">词环目标</dt><dd id="campaignDetailTarget" translate="no">le → re</dd></div>
+            <div><dt id="campaignDetailDifficultyLabel">难度</dt><dd id="campaignDetailDifficulty">简单</dd></div>
+            <div><dt id="campaignDetailStatusLabel">关卡记录</dt><dd id="campaignDetailStatus">尚未完成</dd></div>
+          </dl>
+          <button class="btn btn-primary campaign-continue" id="campaignContinueBtn" type="button">继续第 01 关</button>
+          <div class="campaign-detail-actions">
+            <button class="campaign-reset" id="achievementCampaignOpenBtn" type="button">成就档案</button>
+            <button class="campaign-reset" id="campaignResetBtn" type="button">重置闯关进度</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <main class="layout">
+      <div class="main-column">
+        <section class="daily-hud" id="dailyHud" hidden aria-label="每日挑战状态">
+          <button id="dailyBackBtn" type="button">今日题目</button>
+          <strong id="dailyChallengeLabel">今日一环</strong>
+          <span id="dailyMoveCount">步数 <strong>0</strong></span>
+          <span id="dailyTimer">00:00</span>
+          <button id="dailyUndoBtn" type="button" disabled>撤销</button>
+        </section>
+        <section class="workshop-test-hud" id="workshopTestHud" hidden aria-label="自制关卡试玩">
+          <button id="workshopTestBackBtn" type="button">← 返回工坊</button>
+          <span><strong id="workshopTestHudTitle">自制关卡试玩</strong><small id="workshopTestHudWord"></small></span>
+          <span id="workshopTestHudTarget">-- → --</span>
+        </section>
+        <section class="campaign-hud" id="campaignHud" hidden aria-label="闯关状态">
+          <button id="campaignBackBtn" type="button">← 选关</button>
+          <strong class="campaign-level-label" id="campaignLevelLabel">第 01 关</strong>
+          <span class="campaign-move-count" id="campaignMoveCount">步数 <strong>0 / 0</strong></span>
+          <span class="campaign-par-count" id="campaignParCount">三星目标 0 步</span>
+          <button id="campaignUndoBtn" type="button" disabled>撤销</button>
+        </section>
+        <section class="target-card" id="targetCard" style="display:none;" aria-labelledby="loopSectionHeading">
+          <p class="section-kicker" id="loopSectionHeading" data-i18n="currentLoop">本局目标</p>
+          <div class="target-inner">
+            <div class="loop-copy" hidden>
+              <h2 id="loopHeading" data-i18n="loopHeading">从两个字母出发，再回到同一处。</h2>
+              <p data-i18n="loopExplain">每个新词，都要以前一个词的最后两个字母开头。</p>
+            </div>
+            <div class="target-letters" data-i18n-aria="loopTarget">
+              <span class="start" id="targetStart">--</span>
+              <span class="arrow" aria-hidden="true">→</span>
+              <span class="goal" id="targetGoal">--</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="chain-section" aria-labelledby="chainHeading">
+          <h3 class="section-kicker" id="chainHeading" data-i18n="currentChain">当前词链</h3>
+          <div class="chain-words" id="chainWords">
+            <span class="chain-placeholder" data-i18n="starting">正在开始…</span>
+          </div>
+        </section>
+
+        <section class="entry-section" aria-labelledby="entryHeading">
+          <div class="entry-heading">
+            <h2 id="entryHeading" data-i18n="enterNext">接下一个词</h2>
+            <div class="current-req" id="currentReq" style="display:none;">
+              <span class="hint-text" data-i18n="mustBeginWith">必须以</span>
+              <span class="prefix-badge" id="currentPrefix">--</span>
+            </div>
+          </div>
+          <div class="input-area">
+            <input type="text" id="wordInput" name="word" lang="en" dir="ltr" inputmode="text" autocapitalize="none" autocorrect="off" data-i18n-aria="nextWordLabel" data-i18n-placeholder="wordPlaceholder" aria-label="下一个单词" placeholder="输入英文单词…" autocomplete="off" spellcheck="false" disabled>
+            <button class="btn btn-primary" id="submitBtn" type="button" data-i18n="submit" disabled>提交</button>
+          </div>
+          <div class="message" id="message" role="status" aria-live="polite"></div>
+          <div class="hints-panel" id="hintsPanel">
+            <h3 data-i18n="availableWords">可用单词 · 点击即可填入</h3>
+            <div class="hint-words" id="hintWords"></div>
+          </div>
+        </section>
+
+        <section class="solve-section" id="solveSection" style="display:none;" aria-labelledby="solveHeading">
+          <div class="solve-heading">
+            <h2 id="solveHeading" data-i18n="shortestSolutions">最短解法</h2>
+            <button class="btn btn-hint" id="solveBtn" type="button">显示答案 · 练习模式</button>
+          </div>
+          <div class="solve-panel" id="solvePanel" style="display:none;"></div>
+        </section>
+      </div>
+
+      <aside class="margin-column" aria-labelledby="notesHeading">
+        <h2 class="margin-title" id="notesHeading" data-i18n="puzzleNotes">游戏手记</h2>
+        <div class="stats-bar">
+          <div class="stat">
+            <div class="value" id="statLength">0</div>
+            <div class="label" data-i18n="chainLength">已用单词</div>
+          </div>
+          <div class="stat">
+            <div class="value" id="statMinRemain">-</div>
+            <div class="label" id="statMinLabel">最少还需</div>
+          </div>
+          <div class="stat">
+            <div class="value" id="statRecord">--</div>
+            <div class="label" data-i18n="bestRecord">最佳纪录</div>
+          </div>
+        </div>
+
+        <div class="side-actions" data-i18n-aria="secondaryActions">
+          <button class="btn btn-hint" id="hintBtn" type="button" disabled>提示</button>
+          <button class="btn btn-secondary" id="newGameBtn" type="button" data-i18n="newGame">新游戏</button>
+          <button class="btn btn-secondary word-feedback-open" id="wordFeedbackBtn" type="button">词条反馈</button>
+        </div>
+
+        <section class="note-block achievement-summary" id="achievementSummary" aria-labelledby="achievementSummaryTitle">
+          <div class="achievement-summary-head">
+            <h3 id="achievementSummaryTitle">成就档案</h3>
+            <span class="achievement-count" id="achievementCount">0 / 8</span>
+          </div>
+          <div class="achievement-quick-stats">
+            <div>
+              <strong id="achievementUniqueStarts">0</strong>
+              <span id="achievementUniqueStartsLabel">成功词首</span>
+            </div>
+            <div>
+              <strong id="achievementOptimalWins">0</strong>
+              <span id="achievementOptimalWinsLabel">最短通关</span>
+            </div>
+          </div>
+          <button class="achievement-open" id="achievementOpenBtn" type="button">查看全部成就</button>
+        </section>
+
+        <section class="note-block" aria-labelledby="rulesHeading">
+          <h3 id="rulesHeading" data-i18n="howToPlay">玩法介绍</h3>
+          <ol class="rules-list">
+            <li data-i18n="rule1">输入至少 3 个字母的有效英文词。</li>
+            <li data-i18n="rule2">新词要接住上一个词的最后两个字母。</li>
+            <li data-i18n="rule3">不能重复单词，也不能换个词形重复使用。</li>
+            <li data-i18n="rule4">让最后一个词的末两位回到起始词的前两位。</li>
+            <li data-i18n="rule5">用词越少越好；使用提示或答案后，本局记为练习。</li>
+          </ol>
+        </section>
+
+        <section class="note-block" aria-labelledby="keyHeading">
+          <h3 id="keyHeading" data-i18n="letterKey">颜色说明</h3>
+          <ul class="color-key">
+            <li class="key-head"><span class="key-mark" aria-hidden="true"></span><span class="key-copy" data-i18n="wordHead">单词开头</span></li>
+            <li class="key-tail"><span class="key-mark" aria-hidden="true"></span><span class="key-copy" data-i18n="wordTail">单词结尾</span></li>
+            <li class="key-overlap"><span class="key-mark" aria-hidden="true"></span><span class="key-copy" data-i18n="headTailOverlap">开头与结尾重叠</span></li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+</div>
+
+<div class="training-announcement" id="trainingAnnouncement" role="status" aria-live="polite"></div>
+
+<aside class="word-definition-popover" id="wordDefinitionPopover" hidden role="dialog" aria-live="polite" aria-labelledby="wordDefinitionTitle">
+  <div class="word-definition-topline">
+    <span class="word-definition-kicker" data-i18n="dictionaryEntry">词条</span>
+    <button class="definition-save" id="wordDefinitionSave" type="button" aria-pressed="false" hidden>☆</button>
+    <button class="word-definition-close" id="wordDefinitionClose" type="button" data-i18n-aria="closeDefinition" aria-label="关闭词义">×</button>
+  </div>
+  <h2 class="word-definition-title" id="wordDefinitionTitle"></h2>
+  <div class="word-definition-phonetics" id="wordDefinitionPhonetics"></div>
+  <div class="word-definition-status" id="wordDefinitionStatus"></div>
+  <div class="word-definition-content" id="wordDefinitionContent" hidden>
+    <div class="word-definition-pos" id="wordDefinitionPartOfSpeech"></div>
+    <section class="word-definition-section">
+      <h3 data-i18n="chineseDefinition">中文释义</h3>
+      <p id="wordDefinitionChinese"></p>
+    </section>
+    <section class="word-definition-section word-definition-english">
+      <h3 data-i18n="englishDefinition">英文解释</h3>
+      <p id="wordDefinitionEnglish"></p>
+    </section>
+  </div>
+  <button class="word-definition-report" id="wordDefinitionReport" type="button">报告这个词条</button>
+</aside>
+
+<div class="word-feedback-overlay" id="wordFeedbackOverlay" role="dialog" aria-modal="true" aria-labelledby="wordFeedbackTitle" hidden>
+  <form class="word-feedback-card" id="wordFeedbackForm">
+    <div class="word-feedback-head">
+      <div>
+        <p class="word-feedback-kicker" id="wordFeedbackKicker">DICTIONARY REVIEW</p>
+        <h2 id="wordFeedbackTitle">词条反馈</h2>
+      </div>
+      <button class="word-feedback-close" id="wordFeedbackClose" type="button" aria-label="关闭词条反馈">×</button>
+    </div>
+    <p class="word-feedback-intro" id="wordFeedbackIntro">发现生僻词、错误释义或词库缺词？提交后会进入人工复核队列。</p>
+
+    <label for="wordFeedbackWord" id="wordFeedbackWordLabel">英文单词</label>
+    <input id="wordFeedbackWord" name="word" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="3" maxlength="45" pattern="[A-Za-z]{3,45}" required>
+
+    <label for="wordFeedbackReason" id="wordFeedbackReasonLabel">问题类型</label>
+    <select id="wordFeedbackReason" name="reason" required>
+      <option value="too_obscure">过于生僻，不适合作为题目或提示</option>
+      <option value="not_word">不像有效英文单词</option>
+      <option value="wrong_definition">释义或发音有误</option>
+      <option value="missing_word">常见词未被词库接受</option>
+      <option value="other">其他问题</option>
+    </select>
+
+    <label for="wordFeedbackNote" id="wordFeedbackNoteLabel">补充说明（可选）</label>
+    <textarea id="wordFeedbackNote" name="note" rows="4" maxlength="280" placeholder="例如：这个词只在专业医学语境中使用…"></textarea>
+
+    <p class="word-feedback-status" id="wordFeedbackStatus" role="status" aria-live="polite"></p>
+    <div class="word-feedback-actions">
+      <button class="btn btn-secondary" id="wordFeedbackCancel" type="button">取消</button>
+      <button class="btn btn-secondary" id="wordFeedbackLogin" type="button" hidden>登录后提交</button>
+      <button class="btn btn-primary" id="wordFeedbackSubmit" type="submit">提交反馈</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="overlay-card">
+    <div class="trophy" data-i18n="cycleComplete">词环完成</div>
+    <h2 data-i18n="youWin">你赢了！</h2>
+    <div class="chain-summary" id="winSummary"></div>
+    <div class="overlay-actions">
+      <button class="btn btn-primary" id="playAgainBtn" type="button" data-i18n="playAgain">再玩一次</button>
+      <button class="btn btn-secondary" id="winNewGameBtn" type="button" data-i18n="newGame">新游戏</button>
+      <button class="btn btn-secondary" id="workshopReturnFromWinBtn" type="button" hidden>返回工坊</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay daily-overlay" id="dailyOverlay" role="dialog" aria-modal="true" aria-labelledby="dailyOverlayTitle">
+  <div class="overlay-card daily-result-card">
+    <div class="trophy" id="dailyOverlayKicker">DAILY LOOP COMPLETE</div>
+    <h2 id="dailyOverlayTitle">今日词环完成</h2>
+    <div class="daily-result-stamp" id="dailyResultStamp">5 步 · 00:42</div>
+    <p class="daily-result-copy" id="dailyResultCopy"></p>
+    <p class="daily-opponent-result" id="dailyOpponentResult" hidden></p>
+    <div class="daily-share-actions">
+      <button class="btn btn-primary" id="dailyShareBtn" type="button">挑战好友</button>
+      <button class="btn btn-secondary" id="dailyCopyBtn" type="button">复制链接</button>
+      <button class="btn btn-secondary" id="dailyDownloadBtn" type="button">保存成绩卡</button>
+    </div>
+    <div class="daily-result-actions">
+      <button class="btn btn-secondary" id="dailyReplayBtn" type="button">再玩一次</button>
+      <button class="btn btn-secondary" id="dailyCloseBtn" type="button">返回今日题目</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="campaignOverlay">
+  <div class="overlay-card">
+    <div class="trophy" id="campaignOverlayKicker">LEVEL COMPLETE</div>
+    <h2 id="campaignOverlayTitle">闯关成功</h2>
+    <div class="campaign-result-stars" id="campaignResultStars" hidden></div>
+    <div class="campaign-overlay-copy" id="campaignOverlayCopy"></div>
+    <div class="campaign-overlay-actions">
+      <button class="btn btn-primary" id="campaignOverlayPrimary" type="button">下一关</button>
+      <button class="btn btn-secondary" id="campaignOverlaySecondary" type="button">再玩一次</button>
+      <button class="btn btn-secondary" id="campaignOverlayTertiary" type="button">返回选关</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay achievement-overlay" id="achievementOverlay" role="dialog" aria-modal="true" aria-labelledby="achievementOverlayTitle">
+  <div class="overlay-card achievement-book">
+    <div class="achievement-book-head">
+      <div>
+        <div class="trophy" id="achievementOverlayKicker">PLAYER ARCHIVE</div>
+        <h2 id="achievementOverlayTitle">成就档案</h2>
+      </div>
+      <button class="achievement-close" id="achievementCloseBtn" type="button" aria-label="关闭成就">×</button>
+    </div>
+    <p class="achievement-intro" id="achievementIntro">每次闭环都会留下一条长期记录。</p>
+    <div class="achievement-ledger" id="achievementLedger"></div>
+    <div class="achievement-grid" id="achievementGrid"></div>
+  </div>
+</div>
+
+<div class="achievement-toast" id="achievementToast" role="status" aria-live="polite" hidden>
+  <span class="achievement-toast-kicker" id="achievementToastKicker">新成就</span>
+  <strong id="achievementToastTitle"></strong>
+</div>
+
+<div class="pwa-status" id="pwaStatus" role="status" aria-live="polite" hidden>
+  <span class="pwa-status-dot" aria-hidden="true"></span>
+  <span class="pwa-status-copy" id="pwaStatusCopy"></span>
+  <button class="pwa-refresh-btn" id="pwaRefreshBtn" type="button" data-i18n="refreshApp" hidden>刷新</button>
+</div>
+
+<script src="game.js?v=9" defer></script>
+<script src="campaign-levels.js?v=4" defer></script>
+<script src="daily-challenges.js?v=1" defer></script>
+<script src="campaign.js?v=8" defer></script>
+<script src="daily-challenge.js?v=3" defer></script>
+<script src="start-screen.js?v=5" defer></script>
+<script src="achievements.js?v=3" defer></script>
+<script src="user-system.js?v=5" defer></script>
+<script src="word-definitions.js?v=9" defer></script>
+<script src="word-training.js?v=4" defer></script>
+<script src="word-feedback.js?v=2" defer></script>
+<script src="workshop.js?v=4" defer></script>
+<script src="motion.js?v=3" defer></script>
+<script src="pwa.js?v=3" defer></script>
+</body>
+</html>

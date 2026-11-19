@@ -39,6 +39,8 @@
     }
   };
 
+  if (window.WordLoopI18n) WordLoopI18n.extend("achievements", TEXT);
+
   var DEFINITIONS = [
     { id: 'first-loop', metric: 'totalLoops', goal: 1, title: 'firstLoopTitle', description: 'firstLoopDesc' },
     { id: 'ten-loops', metric: 'totalLoops', goal: 10, title: 'tenLoopsTitle', description: 'tenLoopsDesc' },
@@ -52,7 +54,7 @@
   ];
 
   function language() {
-    return typeof currentLanguage === 'string' && currentLanguage === 'en' ? 'en' : 'zh';
+    return window.WordLoopI18n ? WordLoopI18n.language() : 'zh';
   }
 
   function text(key) {

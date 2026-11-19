@@ -34,7 +34,9 @@
     }
   };
 
-  function language() { return typeof currentLanguage === 'string' && currentLanguage === 'en' ? 'en' : 'zh'; }
+  if (window.WordLoopI18n) WordLoopI18n.extend("account", TEXT);
+
+  function language() { return window.WordLoopI18n ? WordLoopI18n.language() : 'zh'; }
   function text(key, params) {
     var value = (TEXT[language()] || TEXT.zh)[key] || key;
     if (!params) return value;
@@ -340,7 +342,7 @@
     var label = text('noCloud');
     if (updatedAt) {
       var date = new Date(updatedAt);
-      label = text('lastSync', { time: isNaN(date.getTime()) ? updatedAt : date.toLocaleString(language() === 'en' ? 'en-US' : 'zh-CN', { dateStyle: 'medium', timeStyle: 'short' }) });
+      label = text('lastSync', { time: isNaN(date.getTime()) ? updatedAt : date.toLocaleString(window.WordLoopI18n ? WordLoopI18n.locale() : 'zh-CN', { dateStyle: 'medium', timeStyle: 'short' }) });
     }
     document.getElementById('accountCloudStatus').textContent = label;
     document.getElementById('accountRestoreBtn').disabled = !updatedAt;

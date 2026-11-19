@@ -129,7 +129,8 @@
     this.memory = new Map();
   }
 
-  WordDefinitionService.prototype._readCache = function(word) {
+  WordDefinitionService.prototype.cached = function(word) {
+    word = cleanWord(word);
     if (this.memory.has(word)) return this.memory.get(word);
     try {
       var raw = localStorage.getItem(CACHE_PREFIX + word);
@@ -247,7 +248,7 @@
   WordDefinitionService.prototype.lookup = async function(requestedWord) {
     var word = cleanWord(requestedWord);
     if (!word) throw new Error('definition-not-found');
-    var cached = this._readCache(word);
+    var cached = this.cached(word);
     if (cached) return cached;
 
     var lookupWord = word;
@@ -265,12 +266,14 @@
     var meanings = Array.isArray(entry.meanings) ? entry.meanings : [];
     var selectedMeaning = null;
     var selectedDefinition = null;
+    var selectedExample = '';
     for (var i = 0; i < meanings.length && !selectedDefinition; i++) {
       var definitions = Array.isArray(meanings[i].definitions) ? meanings[i].definitions : [];
       for (var j = 0; j < definitions.length; j++) {
         if (definitions[j] && definitions[j].definition) {
           selectedMeaning = meanings[i];
           selectedDefinition = definitions[j].definition;
+          selectedExample = String(definitions[j].example || '').slice(0, 300);
           break;
         }
       }
@@ -303,6 +306,7 @@
       phonetics: phonetics,
       partOfSpeech: String(selectedMeaning.partOfSpeech || ''),
       english: String(selectedDefinition).trim(),
+      example: selectedExample,
       chinese: '',
       translationPending: true,
       fetchedAt: Date.now()
@@ -329,7 +333,8 @@
     this.chinese = document.getElementById('wordDefinitionChinese');
     this.english = document.getElementById('wordDefinitionEnglish');
     this.closeButton = document.getElementById('wordDefinitionClose');
-    this.service = new WordDefinitionService();
+    this.saveButton = document.getElementById('wordDefinitionSave');
+    this.service = window.wordDefinitionService;
     this.anchor = null;
     this.data = null;
     this.requestId = 0;
@@ -339,6 +344,7 @@
   WordDefinitionController.prototype._bind = function() {
     var self = this;
     document.addEventListener('click', function(event) {
+      if (event.target.closest('[data-favorite-word]')) return;
       var wordElement = event.target.closest('.lookup-word');
       if (wordElement) {
         event.preventDefault();
@@ -435,6 +441,7 @@
     this.status.textContent = '';
     this.status.classList.remove('is-loading');
     this.content.hidden = false;
+    window.wordTrainingController?.rememberDefinition(data);
     this._position();
   };
 
@@ -451,10 +458,15 @@
     this.status.textContent = t('loadingDefinition');
     this.status.classList.add('is-loading');
     this.popover.hidden = false;
+    if (this.saveButton && window.wordTrainingController) {
+      this.saveButton.dataset.favoriteWord = word;
+      this.saveButton.hidden = false;
+      window.wordTrainingController.renderFavorites();
+    }
     this._position();
     var requestId = ++this.requestId;
     try {
-      var data = await this.service.lookup(word);
+      var data = await this.lookupDefinition(word);
       if (requestId !== this.requestId) return;
       this._renderData(data);
       if (data.translationPromise) {
@@ -470,6 +482,10 @@
       this.content.hidden = true;
       this._position();
     }
+  };
+
+  WordDefinitionController.prototype.lookupDefinition = function(word) {
+    return this.service.lookup(word);
   };
 
   WordDefinitionController.prototype.close = function() {
@@ -490,5 +506,8 @@
     if (this.anchor) this.anchor.setAttribute('aria-label', t('wordLookupLabel', { word: this.anchor.getAttribute('data-word') }));
   };
 
-  window.wordDefinitionController = new WordDefinitionController();
+  window.wordDefinitionService = new WordDefinitionService();
+  if (document.getElementById('wordDefinitionPopover')) {
+    window.wordDefinitionController = new WordDefinitionController();
+  }
 })();

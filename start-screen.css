@@ -11,12 +11,9 @@
     linear-gradient(rgb(32 92 153 / .025) 1px, transparent 1px),
     linear-gradient(90deg, rgb(32 92 153 / .025) 1px, transparent 1px);
   background-size: 42px 42px;
-  clip-path: inset(0);
-  transition: clip-path 500ms var(--motion-expo, cubic-bezier(.16,1,.3,1)), visibility 500ms linear;
 }
 
 .start-screen[hidden] { display: none !important; }
-.start-screen.is-leaving { visibility: hidden; clip-path: inset(0 0 0 100%); }
 body.start-screen-open { overflow: hidden; }
 
 .start-shell {
@@ -442,16 +439,16 @@ html[lang="zh-CN"] .start-decision h2 { letter-spacing: -.02em; }
   outline-offset: 3px;
 }
 
-.start-screen:not(.is-leaving) .start-brandline { animation: start-rise 480ms 40ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-header-actions { animation: start-rise 480ms 90ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-title > span:is(:first-child, :last-child) { animation: start-rise 720ms 170ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-title-zh { animation: start-rise 620ms 250ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-chain-sample { animation: start-rise 600ms 420ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-quote { animation: start-rise 650ms 600ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-actions .start-action:nth-child(1) { animation: start-action-in 620ms 250ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-actions .start-action:nth-child(2) { animation: start-action-in 620ms 320ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-actions .start-action:nth-child(3) { animation: start-action-in 620ms 390ms var(--motion-expo, ease-out) both; }
-.start-screen:not(.is-leaving) .start-mode-picker { animation: start-rise 520ms 40ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-brandline { animation: start-rise 480ms 40ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-header-actions { animation: start-rise 480ms 90ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-title > span:is(:first-child, :last-child) { animation: start-rise 720ms 170ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-title-zh { animation: start-rise 620ms 250ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-chain-sample { animation: start-rise 600ms 420ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-quote { animation: start-rise 650ms 600ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-actions .start-action:nth-child(1) { animation: start-action-in 620ms 250ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-actions .start-action:nth-child(2) { animation: start-action-in 620ms 320ms var(--motion-expo, ease-out) both; }
+:root:not(.has-page-turned) .start-actions .start-action:nth-child(3) { animation: start-action-in 620ms 390ms var(--motion-expo, ease-out) both; }
+.start-mode-picker { animation: start-rise 520ms 40ms var(--motion-expo, ease-out) both; }
 
 @keyframes start-rise {
   from { opacity: 0; transform: translateY(12px); }

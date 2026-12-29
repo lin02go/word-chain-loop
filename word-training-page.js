@@ -32,6 +32,7 @@
   const TEXT = {
     zh: {
       title: '单词训练', skip: '跳到训练内容', returnGame: '← 返回词环', nav: '训练导航', language: '语言',
+      dailyMode: '每日', casualMode: '休闲', campaignMode: '闯关',
       intro: '一小组单词，从理解到回想，再到拼写。',
       path: '学习安排', learn: '学新词', review: '复习', groupSize: '每组词数', fuzzy: '模糊',
       speak: '播放发音', speechError: '当前设备暂时无法播放发音。',
@@ -66,6 +67,7 @@
     },
     en: {
       title: 'Word training', skip: 'Skip to training', returnGame: '← Back to Word Loop', nav: 'Training navigation', language: 'Language',
+      dailyMode: 'Daily', casualMode: 'Casual', campaignMode: 'Campaign',
       intro: 'A small group of words. Understand, recall, then spell.',
       path: 'Study plan', learn: 'Learn new', review: 'Review', groupSize: 'Words per group', fuzzy: 'Unsure',
       speak: 'Pronounce', speechError: 'Pronunciation is unavailable on this device.',
@@ -145,7 +147,7 @@
       const origin = new URLSearchParams(window.location.search).get('from');
       if (['android', 'ios', 'harmony'].includes(origin)) {
         document.querySelectorAll('[data-training-return]').forEach(link => {
-          link.href = './word-chain-game-' + origin + '.html';
+          link.href = './word-chain-game-' + origin + '.html' + link.search;
         });
       }
       document.querySelectorAll('[data-training-language]').forEach(button => button.addEventListener('click', () => {

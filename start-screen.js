@@ -80,32 +80,32 @@
     this.about = document.getElementById('startAbout');
     this.shell = this.screen.querySelector('.start-shell');
     this.page = document.querySelector('.page');
+    this.footer = this.screen.querySelector('.home-footer');
+    this.status = document.getElementById('pwaStatus');
     this.lastFocused = null;
     var quote = this.screen.querySelector('.start-quote');
     if (quote) quote.textContent = START_QUOTES[Math.floor(Math.random() * START_QUOTES.length)];
     this.bindUI();
-    this.show();
-    try {
-      var params = new URLSearchParams(window.location.search || '');
-      if (params.has('challenge') || params.has('daily')) {
-        this.screen.classList.add('is-leaving');
-        document.body.classList.remove('start-screen-open');
-        var self = this;
-        setTimeout(function() {
-          self.screen.hidden = true;
-          self.screen.classList.remove('is-leaving');
-          self.page.inert = false;
-          var focusTarget = document.getElementById('dailyStartBtn');
-          if (focusTarget) focusTarget.focus({ preventScroll: true });
-        }, 520);
-      }
-    } catch (err) { /* URLSearchParams may be unavailable in older browsers */ }
+    var params = window.URLSearchParams ? new URLSearchParams(window.location.search) : null;
+    var mode = params && params.get('mode');
+    if (params && (params.get('challenge') || params.get('daily'))) {
+      this.hide();
+      document.getElementById('dailyStartBtn').focus({ preventScroll: true });
+    } else if (['casual', 'campaign', 'daily'].indexOf(mode) !== -1) {
+      document.documentElement.classList.add('has-page-turned');
+      this.enterGame(mode, true);
+    } else {
+      if (mode === 'home') document.documentElement.classList.add('has-page-turned');
+      this.show();
+    }
   }
 
   StartScreenController.prototype.bindUI = function() {
     var self = this;
     this.screen.addEventListener('keydown', function(event) {
-      if (event.key === 'Tab' || event.key.indexOf('Arrow') === 0) self.screen.classList.add('is-keyboard-nav');
+      if (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ' || event.key.indexOf('Arrow') === 0) {
+        self.screen.classList.add('is-keyboard-nav');
+      }
     });
     this.screen.addEventListener('pointerdown', function() {
       self.screen.classList.remove('is-keyboard-nav');
@@ -123,7 +123,7 @@
       self.closeAbout();
     });
     document.getElementById('returnHomeBtn').addEventListener('click', function() {
-      self.show();
+      window.turnWordLoopPage('backward', function() { self.show(); }, self.screen);
     });
     this.about.addEventListener('click', function(event) {
       if (event.target === self.about) self.closeAbout();
@@ -137,19 +137,32 @@
     }
 
     document.addEventListener('keydown', function(event) {
-      if (event.key !== 'Escape' || self.screen.hidden) return;
+      if (event.key !== 'Escape' || self.screen.hidden || !document.getElementById('accountOverlay').hidden) return;
+      if (self.screen.classList.contains('is-launching')) {
+        window.webGameMotion.cancelLaunch();
+        self.showModePicker();
+        return;
+      }
       if (!self.about.hidden) self.closeAbout();
       else if (!self.modePicker.hidden) self.showWelcome();
     });
   };
 
   StartScreenController.prototype.show = function() {
+    if (this.footer && this.status) this.footer.appendChild(this.status);
     this.screen.hidden = false;
-    this.screen.classList.remove('is-leaving');
     this.page.inert = true;
     document.body.classList.add('start-screen-open');
     this.closeAbout(false);
     this.showWelcome();
+  };
+
+  StartScreenController.prototype.hide = function() {
+    if (this.footer && this.status) document.body.appendChild(this.status);
+    this.screen.hidden = true;
+    this.page.inert = false;
+    document.body.classList.remove('start-screen-open');
+    window.scrollTo(0, 0);
   };
 
   StartScreenController.prototype.showWelcome = function() {
@@ -184,31 +197,23 @@
     }
   };
 
-  StartScreenController.prototype.enterGame = function(mode) {
-    var nextMode = mode === 'daily' ? 'daily' :
-      (mode === 'campaign' ? 'campaign' : (mode === 'workshop' ? 'workshop' : 'casual'));
-    if (window.campaignController && window.campaignController.setMode) {
-      window.campaignController.setMode(nextMode === 'campaign' ? 'campaign' : 'casual', nextMode === 'daily');
-    }
-    if (nextMode === 'daily' && window.dailyChallengeController) {
-      window.dailyChallengeController.enter();
-    }
-    this.screen.classList.add('is-leaving');
-    document.body.classList.remove('start-screen-open');
+  StartScreenController.prototype.enterGame = function(mode, initial) {
     var self = this;
-    setTimeout(function() {
-      self.screen.hidden = true;
-      self.screen.classList.remove('is-leaving');
-      self.page.inert = false;
-      window.scrollTo(0, 0);
-      if (nextMode === 'workshop' && window.workshopController) {
+    function enter() {
+      if (window.campaignController) window.campaignController.selectMode(mode, initial);
+      self.hide();
+      if (mode === 'workshop' && window.workshopController) {
+        document.getElementById('workshopOpenBtn').focus({ preventScroll: true });
         window.workshopController.open('create');
         return;
       }
-      var focusTarget = nextMode === 'campaign' ? document.getElementById('campaignContinueBtn') :
-        (nextMode === 'daily' ? document.getElementById('dailyStartBtn') : document.getElementById('wordInput'));
+      var focusTarget = mode === 'campaign' ? document.getElementById('campaignContinueBtn') :
+        (mode === 'daily' ? document.getElementById('dailyStartBtn') : document.getElementById('wordInput'));
       if (focusTarget && focusTarget.focus) focusTarget.focus({ preventScroll: true });
-    }, 520);
+    }
+    if (initial) enter();
+    else if (window.webGameMotion) window.webGameMotion.enterMode(mode, enter);
+    else window.turnWordLoopPage('forward', enter, this.page);
   };
 
   window.StartScreenController = StartScreenController;

@@ -150,15 +150,19 @@
     var modeButtons = document.querySelectorAll('.game-mode-btn');
     for (var i = 0; i < modeButtons.length; i++) {
       modeButtons[i].addEventListener('click', function() {
-        var requestedMode = this.getAttribute('data-game-mode');
-        if (requestedMode === 'daily' && window.dailyChallengeController) {
-          window.dailyChallengeController.enter();
+        var requestedMode = this.dataset.gameMode;
+        function select() { self.selectMode(requestedMode); }
+        if (window.webGameMotion) {
+          window.webGameMotion.switchPanel(this, select);
           return;
         }
-        if (window.dailyChallengeController && window.dailyChallengeController.leave) {
-          window.dailyChallengeController.leave();
+        var current = document.querySelector('.game-mode-btn.active');
+        var direction = null;
+        if (current && current !== this) {
+          var forward = current.compareDocumentPosition(this) & Node.DOCUMENT_POSITION_FOLLOWING;
+          direction = forward ? 'forward' : 'backward';
         }
-        self.setMode(requestedMode);
+        window.turnWordLoopPage(direction, select, document.querySelector('.page'));
       });
     }
     document.getElementById('campaignBackBtn').addEventListener('click', function() { self.showHome(); });
@@ -174,6 +178,13 @@
     });
     document.getElementById('campaignOverlaySecondary').addEventListener('click', function() { self.restartLevel(); });
     document.getElementById('campaignOverlayTertiary').addEventListener('click', function() { self.showHome(); });
+  };
+
+  CampaignController.prototype.selectMode = function(mode, initial) {
+    var daily = window.dailyChallengeController;
+    if (daily && document.body.classList.contains('daily-challenge-mode')) daily.leave();
+    if (mode === 'daily' && daily) daily.enter();
+    else this.setMode(mode, initial);
   };
 
   CampaignController.prototype.setMode = function(mode, initial) {

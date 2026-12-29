@@ -1,6 +1,6 @@
 'use strict';
 
-var SHELL_CACHE = 'word-loop-shell-v47';
+var SHELL_CACHE = 'word-loop-shell-v50';
 var SHELL_FILES = [
   './',
   './index.html',
@@ -25,7 +25,12 @@ var SHELL_FILES = [
   './workshop.css',
   './reset-password.css',
   './start-screen.css',
+  './home.css',
+  './web.css',
+  './web.js',
+  './web-motion.js',
   './motion.css',
+  './page-turn.css',
   './pwa.css',
   './android.css',
   './ios.css',

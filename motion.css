@@ -61,11 +61,11 @@
 }
 
 /* Coordinated first impression: the page settles like a freshly composed proof. */
-.entry-section { animation: motion-typeset-in 620ms 560ms var(--motion-expo) both; }
-.margin-column .stats-bar { animation: motion-typeset-in 560ms 620ms var(--motion-expo) both; }
-.margin-column .side-actions { animation: motion-typeset-in 560ms 690ms var(--motion-expo) both; }
-.margin-column .note-block:nth-of-type(1) { animation: motion-typeset-in 560ms 750ms var(--motion-expo) both; }
-.margin-column .note-block:nth-of-type(2) { animation: motion-typeset-in 560ms 810ms var(--motion-expo) both; }
+:root:not(.has-page-turned) .entry-section { animation: motion-typeset-in 620ms 560ms var(--motion-expo) both; }
+:root:not(.has-page-turned) .margin-column .stats-bar { animation: motion-typeset-in 560ms 620ms var(--motion-expo) both; }
+:root:not(.has-page-turned) .margin-column .side-actions { animation: motion-typeset-in 560ms 690ms var(--motion-expo) both; }
+:root:not(.has-page-turned) .margin-column .note-block:nth-of-type(1) { animation: motion-typeset-in 560ms 750ms var(--motion-expo) both; }
+:root:not(.has-page-turned) .margin-column .note-block:nth-of-type(2) { animation: motion-typeset-in 560ms 810ms var(--motion-expo) both; }
 
 .game-mode-btn,
 .diff-btn,

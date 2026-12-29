@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f3f0e7">
+<meta name="theme-color" content="#faf7ef">
 <meta name="description" content="接住单词末尾的两个字母，把词链绕回最初的开头。">
 <meta property="og:title" content="词环 · Word Loop">
 <meta property="og:description" content="接住词尾，绕回词首。可安装、可离线游玩的英文词环游戏。">
@@ -34,22 +34,32 @@
   <link rel="stylesheet" href="user-system.css?v=2">
   <link rel="stylesheet" href="word-feedback.css?v=1">
   <link rel="stylesheet" href="workshop.css?v=1">
-  <link rel="stylesheet" href="start-screen.css?v=8">
-  <link rel="stylesheet" href="motion.css?v=3">
+  <link rel="stylesheet" href="home.css?v=2">
+  <link rel="stylesheet" href="motion.css?v=4">
+  <link rel="stylesheet" href="page-turn.css?v=1">
   <link rel="stylesheet" href="pwa.css?v=2">
-  <script src="locales.js?v=1" defer></script>
+  <link rel="stylesheet" href="web.css?v=2">
+  <script src="locales.js?v=2" defer></script>
   <script src="dictionary-core.js?v=1" defer></script>
+  <script src="game.js?v=11" defer></script>
+  <script src="campaign-levels.js?v=4" defer></script>
+  <script src="daily-challenges.js?v=1" defer></script>
+  <script src="campaign.js?v=10" defer></script>
+  <script src="daily-challenge.js?v=4" defer></script>
+  <script src="motion.js?v=4" defer></script>
+  <script src="web-motion.js?v=1" defer></script>
+  <script src="start-screen.js?v=8" defer blocking="render"></script>
+  <script src="web.js?v=1" defer></script>
 </head>
 <body>
 
 <a class="skip-link" href="#gameContent" data-i18n="skipToGame">跳到游戏内容</a>
-<section class="start-screen" id="startScreen" aria-labelledby="startTitle">
+<section class="start-screen" id="startScreen" data-i18n-aria="gameName" aria-label="词环">
   <div class="start-shell">
-    <header class="start-header">
-      <div class="start-brandline">
-        <span data-i18n="startEdition">双字母接龙游戏</span>
-      </div>
-      <div class="start-header-actions">
+    <header class="home-header">
+      <div class="home-brand"><svg class="loop-mark" viewBox="0 0 54 36" aria-hidden="true"><path d="M27 18C16-1 3 4 3 18s14 19 24 0S51 4 51 18 37 37 27 18Z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M8 18c0-7 6-11 13-5m25 5c0 7-6 11-13 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span data-i18n="gameName">词环</span></div>
+      <div class="home-tools">
+        <button class="about-link" id="startAboutBtn" type="button" data-i18n="aboutUs">关于作者</button>
         <button class="pwa-install-btn" type="button" data-pwa-install data-i18n="installApp" hidden>安装应用</button>
         <div class="language-switch" data-i18n-aria="languageLabel">
           <button class="language-btn active" type="button" data-language="zh">中文</button>
@@ -57,67 +67,84 @@
           <button class="language-btn" type="button" data-language="ja">日本語</button>
           <button class="language-btn" type="button" data-language="ko">한국어</button>
         </div>
+        <button class="profile-link" id="startLoginBtn" type="button" aria-describedby="startLoginNote">
+          <svg aria-hidden="true" class="line-icon" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0"/></svg>
+          <span id="startLoginLabel">登录</span><span class="training-sr" id="startLoginNote">保存游戏进度</span>
+        </button>
       </div>
     </header>
 
-    <main class="start-main">
-      <section class="start-hero">
-        <h1 class="start-title" id="startTitle" data-i18n-aria="gameName" aria-label="词环">
-          <span class="start-title-en" lang="en" translate="no">WORD</span>
-          <span class="start-title-zh" data-i18n="gameName">词环</span>
-          <span class="start-title-en" lang="en" translate="no">LOOP</span>
-        </h1>
-        <picture class="start-rose">
-          <source media="(prefers-reduced-motion: reduce)" srcset="assets/home-rose-watercolor-still.webp">
-          <img src="assets/home-rose-watercolor.webp" width="463" height="400" alt="" fetchpriority="low" decoding="async" draggable="false">
-        </picture>
-
+    <main class="home-main">
+      <div class="welcome" id="startWelcomePanel">
+        <p class="home-edition" data-i18n="startEdition">双字母接龙游戏</p>
+        <h1 class="home-title" lang="en" translate="no">Word <em>Loop</em></h1>
+        <p class="home-copy" data-i18n="startWelcomeCopy">用词尾的两个字母接出新词，再绕回开头。</p>
         <div class="start-chain-sample" role="img" data-i18n-aria="startExample" aria-label="闭环示例：embrace 接 cede，再接 deem，最后回到 em。">
           <span class="sample-word sample-word-start"><span class="sample-pair sample-pair-loop">em</span><span>bra</span><span class="sample-pair sample-pair-head">ce</span></span>
-          <span class="sample-arrow">→</span>
+          <svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
           <span class="sample-word"><span class="sample-pair sample-pair-head">ce</span><span class="sample-pair sample-pair-tail">de</span></span>
-          <span class="sample-arrow">→</span>
+          <svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
           <span class="sample-word sample-word-end"><span class="sample-pair sample-pair-tail">de</span><span class="sample-pair sample-pair-loop">em</span></span>
+          <svg class="sample-return" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M298 2v3q0 15-18 15H20Q2 20 2 5V2l-5 6 5-6 5 6" /></svg>
         </div>
-        <blockquote class="start-quote" lang="en" translate="no"></blockquote>
-      </section>
+        <div class="home-actions">
+          <button class="home-action play" id="startGameBtn" type="button" aria-controls="startModePicker">
+            <span data-i18n="startGame">开始游戏</span><svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+          <a class="home-action study" href="./word-training.html">
+            <svg aria-hidden="true" class="line-icon" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></svg><span data-i18n="trainingOpen">单词训练</span>
+          </a>
+        </div>
+      </div>
+      <div class="start-mode-picker" id="startModePicker" hidden>
+        <h2 data-i18n="chooseModeTitle">今天想怎样玩？</h2>
+        <div class="start-mode-list">
+          <button class="start-mode-option" type="button" data-start-mode="daily">
+            <svg aria-hidden="true" class="line-icon mode-icon" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4"/></svg>
+            <span><strong class="start-mode-name" data-i18n="dailyMode">每日</strong><small class="start-mode-copy" data-i18n="startDailyCopy">所有人同题，完成后向好友发起挑战。</small></span>
+            <svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button class="start-mode-option" type="button" data-start-mode="casual">
+            <svg aria-hidden="true" class="line-icon mode-icon" viewBox="0 0 24 24"><path d="M12 12C7 3 2 7 2 12s5 9 10 0 10-5 10 0-5 9-10 0Z"/></svg>
+            <span><strong class="start-mode-name" data-i18n="casualMode">休闲</strong><small class="start-mode-copy" data-i18n="startCasualCopy">自由选择难度，随时开始一个新词环。</small></span>
+            <svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button class="start-mode-option" type="button" data-start-mode="campaign">
+            <svg aria-hidden="true" class="line-icon mode-icon" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 15 0v11c-6 4-10-4-15 0"/></svg>
+            <span><strong class="start-mode-name" data-i18n="campaignMode">闯关</strong><small class="start-mode-copy" data-i18n="startCampaignCopy">挑战固定关卡、最大步数和三星目标。</small></span>
+            <svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button class="start-mode-option" type="button" data-start-mode="workshop">
+            <svg aria-hidden="true" class="line-icon mode-icon" viewBox="0 0 24 24"><path d="M15 5l4 4M4 16 17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 20h7"/></svg>
+            <span><strong class="start-mode-name" data-i18n="workshopMode">工坊</strong><small class="start-mode-copy" data-i18n="startWorkshopCopy">设计、试玩并提交你自己的词环关卡。</small></span>
+            <svg aria-hidden="true" class="line-icon arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <button class="start-back" id="startModeBackBtn" type="button" data-i18n="backToWelcome">← 返回</button>
+      </div>
 
-      <aside class="start-decision" aria-live="polite">
-        <div class="start-decision-inner start-welcome-panel" id="startWelcomePanel">
-          <div class="start-actions">
-            <button class="start-action start-action-primary" id="startGameBtn" type="button" data-i18n="startGame">开始游戏</button>
-            <a class="start-action start-action-training" href="./word-training.html" data-i18n="trainingOpen">单词训练</a>
-            <button class="start-action" id="startLoginBtn" type="button">
-              <span id="startLoginLabel">登录</span><span class="start-login-note" id="startLoginNote">保存游戏进度</span>
-            </button>
-            <button class="start-action" id="startAboutBtn" type="button" data-i18n="aboutUs">关于作者</button>
-          </div>
-        </div>
-
-        <div class="start-decision-inner start-mode-picker" id="startModePicker" hidden>
-          <h2 data-i18n="chooseModeTitle">今天想怎样玩？</h2>
-          <div class="start-mode-list">
-            <button class="start-mode-option start-mode-option-daily" type="button" data-start-mode="daily">
-              <span><strong class="start-mode-name" data-i18n="dailyMode">每日</strong><small class="start-mode-copy" data-i18n="startDailyCopy">所有人同题，完成后向好友发起挑战。</small></span>
-              <span class="start-mode-arrow" aria-hidden="true">→</span>
-            </button>
-            <button class="start-mode-option" type="button" data-start-mode="casual">
-              <span><strong class="start-mode-name" data-i18n="casualMode">休闲</strong><small class="start-mode-copy" data-i18n="startCasualCopy">自由选择难度，随时开始一个新词环。</small></span>
-              <span class="start-mode-arrow" aria-hidden="true">→</span>
-            </button>
-            <button class="start-mode-option" type="button" data-start-mode="campaign">
-              <span><strong class="start-mode-name" data-i18n="campaignMode">闯关</strong><small class="start-mode-copy" data-i18n="startCampaignCopy">挑战固定关卡、最大步数和三星目标。</small></span>
-              <span class="start-mode-arrow" aria-hidden="true">→</span>
-            </button>
-            <button class="start-mode-option" type="button" data-start-mode="workshop">
-              <span><strong class="start-mode-name" data-i18n="workshopMode">工坊</strong><small class="start-mode-copy" data-i18n="startWorkshopCopy">设计、试玩并提交你自己的词环关卡。</small></span>
-              <span class="start-mode-arrow" aria-hidden="true">→</span>
-            </button>
-          </div>
-          <button class="start-back" id="startModeBackBtn" type="button" data-i18n="backToWelcome">← 返回</button>
-        </div>
-      </aside>
+      <div class="alphabet-wheel" aria-hidden="true">
+        <svg class="dial" viewBox="-260 -260 520 520">
+          <circle r="244"/>
+          <circle r="237" class="dial-ticks"/>
+          <circle r="195"/>
+          <circle r="187" class="dial-dots"/>
+          <g class="dial-letters"></g>
+          <path id="compass" d="M-10-244Q-1-245 0-260Q1-245 10-244Q1-243 0-228Q-1-243-10-244Z"/>
+          <use href="#compass" transform="rotate(90)"/>
+          <use href="#compass" transform="rotate(180)"/>
+          <use href="#compass" transform="rotate(270)"/>
+        </svg>
+        <picture class="start-rose">
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/home-rose-watercolor-still.webp">
+          <img src="assets/home-rose-watercolor.webp" width="463" height="400" alt="" fetchpriority="high" decoding="async" draggable="false">
+        </picture>
+      </div>
     </main>
+
+    <footer class="home-footer">
+      <blockquote class="start-quote" lang="en" translate="no"></blockquote>
+    </footer>
   </div>
 
   <div class="start-about" id="startAbout" role="dialog" aria-modal="true" aria-labelledby="startAboutTitle" hidden>
@@ -313,7 +340,7 @@
     <header class="header">
       <nav class="utility-bar" data-i18n-aria="puzzleMetadata">
         <div class="utility-actions">
-          <button class="start-home-link" id="returnHomeBtn" type="button" data-i18n="home">首页</button>
+          <button class="start-home-link" id="returnHomeBtn" type="button"><svg class="loop-mark" viewBox="0 0 54 36" aria-hidden="true"><path d="M27 18C16-1 3 4 3 18s14 19 24 0S51 4 51 18 37 37 27 18Z" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M8 18c0-7 6-11 13-5m25 5c0 7-6 11-13 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span data-i18n="home">首页</span></button>
           <button class="account-menu-btn" id="accountMenuBtn" type="button" aria-label="登录或查看玩家档案"><span class="account-menu-dot" aria-hidden="true"></span><span id="accountMenuLabel">登录</span></button>
           <button class="workshop-open-btn" id="workshopOpenBtn" type="button">关卡工坊</button>
           <a class="training-open" href="./word-training.html" data-i18n="trainingOpen">单词训练</a>
@@ -327,7 +354,7 @@
         </div>
       </nav>
       <div class="masthead">
-        <h1 class="brand-lockup"><span lang="en" translate="no">WORD LOOP</span><span class="brand-divider" aria-hidden="true">｜</span><span class="brand-zh" data-i18n="gameName">词环</span></h1>
+        <h1 class="brand-lockup"><span lang="en" translate="no">Word <em>Loop</em></span><span class="brand-divider" aria-hidden="true">｜</span><span class="brand-zh" data-i18n="gameName">词环</span></h1>
         <div class="mode-control">
           <div class="game-mode-select" data-i18n-aria="gameModeLabel">
             <button class="game-mode-btn" type="button" data-game-mode="daily" data-i18n="dailyMode">每日</button>
@@ -687,19 +714,12 @@
   <button class="pwa-refresh-btn" id="pwaRefreshBtn" type="button" data-i18n="refreshApp" hidden>刷新</button>
 </div>
 
-<script src="game.js?v=9" defer></script>
-<script src="campaign-levels.js?v=4" defer></script>
-<script src="daily-challenges.js?v=1" defer></script>
-<script src="campaign.js?v=8" defer></script>
-<script src="daily-challenge.js?v=3" defer></script>
-<script src="start-screen.js?v=5" defer></script>
 <script src="achievements.js?v=3" defer></script>
 <script src="user-system.js?v=5" defer></script>
 <script src="word-definitions.js?v=9" defer></script>
 <script src="word-training.js?v=4" defer></script>
 <script src="word-feedback.js?v=2" defer></script>
 <script src="workshop.js?v=4" defer></script>
-<script src="motion.js?v=3" defer></script>
 <script src="pwa.js?v=3" defer></script>
 </body>
 </html>

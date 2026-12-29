@@ -14,7 +14,7 @@ var UI_TEXT = {
     installApp: '安装应用', installComplete: '词环已经安装，可以像普通应用一样打开。', offlineReady: '离线资源准备完毕。',
     offlineStatus: '当前离线，游戏仍可继续；在线词义暂不可用。', onlineStatus: '网络已恢复。', updateReady: '新版本已经准备好。', refreshApp: '刷新',
     startEdition: '双字母接龙游戏', trainingOpen: '单词训练',
-    startWelcomeCopy: '用词尾的两个字母接出新词，直到接回起始词的前两个字母。',
+    startWelcomeCopy: '用词尾的两个字母接出新词，再绕回开头。',
     startExample: '闭环示例：embrace 接 cede，再接 deem，最后回到 em。',
     startIntroKicker: '游戏简介', startIntroTitle: '让词尾成为下一步的开头。',
     startIntroCopy: '每次输入一个有效英文词，沿着末两位继续前进。用更少的词闭合环路，也可以在百关挑战中争取三星。',
@@ -80,7 +80,7 @@ var UI_TEXT = {
     installApp: 'Install app', installComplete: 'Word Loop is installed and ready to launch like an app.', offlineReady: 'Offline play is ready.',
     offlineStatus: 'You are offline. The game still works; online definitions are unavailable.', onlineStatus: 'You are back online.', updateReady: 'A new version is ready.', refreshApp: 'Refresh',
     startEdition: 'A two-letter word puzzle', trainingOpen: 'Word training',
-    startWelcomeCopy: 'Start each new word with the last two letters of the previous word. Close the loop by returning to the starting pair.',
+    startWelcomeCopy: 'Link words by their last two letters. Find your way back to the first pair.',
     startExample: 'Example loop: embrace, cede, deem, then back to em.',
     startIntroKicker: 'About the game', startIntroTitle: 'Let every ending begin the next move.',
     startIntroCopy: 'Enter a valid English word and continue from its final pair. Close the loop in fewer words, or chase three stars across one hundred fixed challenges.',
@@ -1261,19 +1261,29 @@ try {
     diffBtns[i].setAttribute('aria-pressed', diffBtns[i].classList.contains('active') ? 'true' : 'false');
     diffBtns[i].addEventListener('click', function() {
       var requestedDifficulty = this.dataset.diff;
-      var all = document.querySelectorAll('.diff-btn');
-      for (var j = 0; j < all.length; j++) all[j].disabled = true;
-      game.setDifficulty(requestedDifficulty).then(function(changed) {
-        if (!changed) return;
-        for (var k = 0; k < all.length; k++) {
-          all[k].classList.toggle('active', all[k].dataset.diff === requestedDifficulty);
-          all[k].setAttribute('aria-pressed', all[k].dataset.diff === requestedDifficulty ? 'true' : 'false');
-        }
-      }).catch(function(error) {
+      function applyDifficulty() {
+        return game.setDifficulty(requestedDifficulty).then(function(changed) {
+          if (!changed) return;
+          for (var k = 0; k < diffBtns.length; k++) {
+            var selected = diffBtns[k].dataset.diff === requestedDifficulty;
+            diffBtns[k].classList.toggle('active', selected);
+            diffBtns[k].setAttribute('aria-pressed', String(selected));
+          }
+        });
+      }
+      function failed(error) {
         console.error(error);
         game.showMessageKey('dictionaryLoadFailed', 'error');
-      }).finally(function() {
-        for (var k = 0; k < all.length; k++) all[k].disabled = false;
+      }
+      if (window.webGameMotion) {
+        // Keep the existing game visible until the extended dictionary is ready.
+        var ready = game.isDifficultyAvailable(requestedDifficulty) ? null : game.ensureDifficultyAvailable(requestedDifficulty);
+        window.webGameMotion.switchPanel(this, applyDifficulty, ready).catch(failed);
+        return;
+      }
+      for (var j = 0; j < diffBtns.length; j++) diffBtns[j].disabled = true;
+      applyDifficulty().catch(failed).finally(function() {
+        for (var k = 0; k < diffBtns.length; k++) diffBtns[k].disabled = false;
       });
     });
   }

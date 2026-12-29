@@ -1,11 +1,56 @@
 (function() {
   'use strict';
 
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var motionPreference = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var cleanupTimers = new WeakMap();
+  var pageTurn;
+  var latestUpdate;
+
+  window.turnWordLoopPage = function(direction, update, destination) {
+    var root = document.documentElement;
+    latestUpdate = update;
+    if (pageTurn && pageTurn.skipTransition) pageTurn.skipTransition();
+    else if (pageTurn) pageTurn.cancel();
+
+    function showDestination() {
+      if (latestUpdate !== update) return;
+      latestUpdate = null;
+      if (direction) root.classList.add('has-page-turned');
+      update();
+    }
+
+    if (!direction || (motionPreference && motionPreference.matches) || document.hidden ||
+        (!document.startViewTransition && !destination.animate)) {
+      root.removeAttribute('data-page-turn');
+      showDestination();
+      return;
+    }
+
+    root.setAttribute('data-page-turn', direction);
+    var turn;
+    if (document.startViewTransition) {
+      turn = document.startViewTransition(showDestination);
+      turn.ready.catch(function() { /* An interrupted turn still updates the page. */ });
+    } else {
+      showDestination();
+      var backward = direction === 'backward';
+      var hinge = backward ? 'right center' : 'left center';
+      turn = destination.animate([
+        { transform: 'perspective(1400px) rotateY(' + (backward ? '-24deg' : '24deg') + ')', transformOrigin: hinge, opacity: .55 },
+        { transform: 'perspective(1400px) rotateY(0deg)', transformOrigin: hinge, opacity: 1 }
+      ], { duration: 300, easing: 'ease-out' });
+    }
+    pageTurn = turn;
+    function finish() {
+      if (pageTurn !== turn) return;
+      pageTurn = null;
+      root.removeAttribute('data-page-turn');
+    }
+    turn.finished.then(finish, finish);
+  };
 
   function replay(element, className, duration) {
-    if (!element || reducedMotion) return;
+    if (!element || (motionPreference && motionPreference.matches)) return;
     element.classList.remove(className);
     void element.offsetWidth;
     element.classList.add(className);

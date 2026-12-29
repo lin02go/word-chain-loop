@@ -298,12 +298,13 @@
 
   DailyChallengeController.prototype.parseIncomingLink = function() {
     if (!window.URLSearchParams) return;
-    var self = this;
     var params = new URLSearchParams(window.location.search || '');
     var code = params.get('challenge');
     var requestedDate = params.get('daily');
-    if (code) this.loadChallengeLink(code).then(function() { self.enter(); });
-    else if (requestedDate) this.loadToday(requestedDate).then(function() { self.enter(); });
+    if (!code && !requestedDate) return;
+    var self = this;
+    this.incomingChallenge = code ? this.loadChallengeLink(code) : this.loadToday(requestedDate);
+    this.enter().finally(function() { self.incomingChallenge = null; });
   };
 
   DailyChallengeController.prototype.fetchJson = function(url, options) {
@@ -475,7 +476,7 @@
       buttons[i].classList.toggle('active', selected);
       buttons[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
     }
-    var ready = this.challenge ? Promise.resolve(this.challenge) : this.loadToday();
+    var ready = this.incomingChallenge || (this.challenge ? Promise.resolve(this.challenge) : this.loadToday());
     return ready.then(function(challenge) {
       self.challenge = challenge;
       self.renderEntry();
@@ -515,9 +516,10 @@
   DailyChallengeController.prototype.startDaily = function(challenge) {
     var self = this;
     var ready = challenge ? Promise.resolve(this.normalizeChallenge(challenge)) :
-      (this.challenge ? Promise.resolve(this.challenge) : this.loadToday());
+      (this.incomingChallenge || (this.challenge ? Promise.resolve(this.challenge) : this.loadToday()));
     return ready.then(function(normalized) {
       if (!normalized) throw new Error('invalid daily challenge');
+      if (!document.body.classList.contains('daily-challenge-mode')) return;
       self.challenge = normalized;
       if (window.campaignController && window.campaignController.mode !== 'casual') window.campaignController.setMode('casual', true);
       self.active = true;
